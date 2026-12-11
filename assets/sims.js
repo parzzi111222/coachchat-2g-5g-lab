@@ -1038,6 +1038,182 @@ window.TelecomSims = (() => {
   }
 
   /* ========================================================================
+     8. ИНТЕРАКТИВНЫЙ МАППЕР 4G EPC ↔ 5G 5GC (SBA)
+     ======================================================================== */
+  function mountEpc5gcLab(container) {
+    let selected = "mme";
+    const pairs = [
+      {
+        id: "mme",
+        epc: "MME",
+        epcSub: "Control plane · S1-MME",
+        gc5: "AMF + SMF",
+        gc5Sub: "Доступ (N2) + Сессии (N11)",
+        mnemonic: "В 4G MME делал всё управление сам («думает»), а в 5G его разделили: AMF — доступ и мобильность, SMF — сессии и IP.",
+        open5gs: "4G: open5gs-mmed  →  5G: open5gs-amfd + open5gs-smfd"
+      },
+      {
+        id: "hss",
+        epc: "HSS",
+        epcSub: "SIM и профили · S6a",
+        gc5: "UDM + AUSF + UDR",
+        gc5Sub: "Данные + Аутентификация (SBA)",
+        mnemonic: "«HSS помнит». В 5G хранение профилей (UDM/UDR) отделили от сервера аутентификации (AUSF).",
+        open5gs: "4G: open5gs-hssd  →  5G: open5gs-udmd + open5gs-ausfd + open5gs-udrd"
+      },
+      {
+        id: "sgw",
+        epc: "SGW",
+        epcSub: "Якорь трафика · S1-U",
+        gc5: "UPF (Edge / Anchor)",
+        gc5Sub: "Плоскость данных · N3",
+        mnemonic: "«SGW везёт». В 5G функции пересылки трафика SGW и PGW слились в единый быстрый UPF.",
+        open5gs: "4G: open5gs-sgwcd / sgwud  →  5G: open5gs-upfd"
+      },
+      {
+        id: "pgw",
+        epc: "PGW",
+        epcSub: "IP и выход · S5/S8 → SGi",
+        gc5: "UPF + SMF",
+        gc5Sub: "Трафик (N6) + управление (N4)",
+        mnemonic: "«PGW выпускает». В 5G IP и политику назначает SMF, а выпускает трафик наружу UPF через интерфейс N6.",
+        open5gs: "4G: open5gs-smfd + upfd (CUPS)  →  5G: open5gs-smfd + upfd"
+      },
+      {
+        id: "sba",
+        epc: "Статические конфиги",
+        epcSub: "Точка-точка (Diameter / GTP-C)",
+        gc5: "NRF (SBA)",
+        gc5Sub: "Каталог сервисов HTTP/2",
+        mnemonic: "В 4G узлы знали IP друг друга из конфигов. В 5G они регистрируются в NRF и находят друг друга по API.",
+        open5gs: "5G: open5gs-nrfd + open5gs-scpd"
+      }
+    ];
+
+    function render() {
+      const cur = pairs.find(p => p.id === selected) || pairs[0];
+      container.innerHTML = `
+        <div class="sim-header">
+          <div>
+            <span class="sim-kicker">ИНТЕРАКТИВНОЕ СРАВНЕНИЕ · 4G EPC ↔ 5G 5GC</span>
+            <h4 class="sim-title">Выбери узел 4G EPC — посмотри, во что он превратился в 5G SA</h4>
+          </div>
+        </div>
+
+        <div class="epc-map-grid">
+          <div class="epc-col">
+            <span class="mono-kicker" style="margin-bottom:8px;">4G EPC (LTE)</span>
+            ${pairs.map(p => `
+              <button type="button" class="epc-btn ${p.id === selected ? "active" : ""}" data-epc="${p.id}">
+                <strong>${p.epc}</strong>
+                <span>${p.epcSub}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="epc-detail">
+            <div class="epc-arrow-row">
+              <div class="epc-pill"><span>4G EPC</span><strong>${cur.epc}</strong></div>
+              <div class="epc-arrow">⟶</div>
+              <div class="epc-pill is-5g"><span>5G 5GC (SBA)</span><strong>${cur.gc5}</strong></div>
+            </div>
+            <p style="margin:12px 0 10px;">${cur.mnemonic}</p>
+            <div class="arch-lab-row">
+              <span class="mono-label">Демоны Open5GS:</span> <code>${cur.open5gs}</code>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll("[data-epc]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selected = btn.dataset.epc;
+          render();
+        });
+      });
+    }
+
+    render();
+  }
+
+  /* ========================================================================
+     9. СИМУЛЯТОР ОРБИТ 5G NTN (LEO / MEO / GEO: ЗАДЕРЖКА И ДОПЛЕР)
+     ======================================================================== */
+  function mountNtnOrbitLab(container) {
+    const orbits = {
+      leo: { name: "LEO (Низкая орбита)", altKm: 600, velKms: 7.56, note: "Малая задержка (как в хорошем 4G), но спутник пролетает горизонт за 5–10 минут — гигантский доплер и частые handover!" },
+      meo: { name: "MEO (Средняя орбита)", altKm: 10000, velKms: 4.93, note: "Компромисс между задержкой и зоной покрытия; доплер умеренный, задержка ощутима для интерактивных протоколов." },
+      geo: { name: "GEO (Геостационарная)", altKm: 35786, velKms: 0.0, note: "Спутник «висит» неподвижно над одной точкой (доплер ≈ 0), но задержка RTT > 470 мс ломает стандартные таймеры HARQ и TCP." }
+    };
+    const state = { orbit: "leo", freqGhz: 2.0, elevDeg: 60 };
+
+    function render() {
+      const o = orbits[state.orbit];
+      const Re = 6371; // km
+      const h = o.altKm;
+      const elRad = (state.elevDeg * Math.PI) / 180;
+      // Slant range formula: d = -Re*sin(el) + sqrt((Re*sin(el))^2 + h^2 + 2*Re*h)
+      const slantKm = -Re * Math.sin(elRad) + Math.sqrt(Math.pow(Re * Math.sin(elRad), 2) + h * h + 2 * Re * h);
+      const oneWayMs = (slantKm / 299792.458) * 1000;
+      // Transparent payload RTT ≈ 4 * oneWay (UE -> sat -> gw -> sat -> UE)
+      const rttMs = oneWayMs * 4;
+      // Max radial velocity component ≈ v * cos(el) * (Re / (Re + h))
+      const vRad = o.velKms * Math.cos(elRad) * (Re / (Re + h));
+      const dopplerKhz = ((vRad * 1000) / 3e8) * (state.freqGhz * 1e9) / 1000;
+      // Free-space path loss (dB) = 32.45 + 20*log10(d_km) + 20*log10(f_MHz)
+      const fsplDb = 32.45 + 20 * Math.log10(slantKm) + 20 * Math.log10(state.freqGhz * 1000);
+
+      container.innerHTML = `
+        <div class="sim-header">
+          <div>
+            <span class="sim-kicker">СИМУЛЯТОР ФИЗИКИ · 5G NTN (3GPP REL-17+)</span>
+            <h4 class="sim-title">Орбиты LEO / MEO / GEO: задержка RTT, доплер и потери пути</h4>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn ${state.orbit === "leo" ? "active" : ""}" data-orb="leo">LEO · 600 км</button>
+            <button type="button" class="seg-btn ${state.orbit === "meo" ? "active" : ""}" data-orb="meo">MEO · 10 000 км</button>
+            <button type="button" class="seg-btn ${state.orbit === "geo" ? "active" : ""}" data-orb="geo">GEO · 35 786 км</button>
+          </div>
+        </div>
+
+        <div class="slider-grid" style="grid-template-columns:1fr 1fr;">
+          <label class="slider-item">
+            <div class="slider-top"><span>Частота несущей</span><strong>${state.freqGhz.toFixed(1)} ГГц (${state.freqGhz <= 4 ? "S-band" : "Ka-band"})</strong></div>
+            <input type="range" data-in="freq" min="2" max="20" step="1" value="${state.freqGhz}">
+          </label>
+          <label class="slider-item">
+            <div class="slider-top"><span>Угол возвышения (Elevation)</span><strong>${state.elevDeg}°</strong></div>
+            <input type="range" data-in="elev" min="15" max="90" step="5" value="${state.elevDeg}">
+          </label>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-box"><span>Наклонная дальность</span><strong>${Math.round(slantKm).toLocaleString("ru-RU")} км</strong></div>
+          <div class="kpi-box"><span>Задержка RTT (прозрачн.)</span><strong>${rttMs.toFixed(1)} мс</strong></div>
+          <div class="kpi-box"><span>Сдвиг Доплера (макс.)</span><strong>±${dopplerKhz.toFixed(1)} кГц</strong></div>
+          <div class="kpi-box"><span>Потери пути (FSPL)</span><strong>${fsplDb.toFixed(1)} дБ</strong></div>
+        </div>
+
+        <p class="small" style="margin:12px 0 0;"><strong>${o.name}:</strong> ${o.note}</p>
+      `;
+
+      container.querySelectorAll("[data-orb]").forEach(b => b.addEventListener("click", () => {
+        state.orbit = b.dataset.orb;
+        render();
+      }));
+      container.querySelector('[data-in="freq"]').addEventListener("input", (e) => {
+        state.freqGhz = Number(e.target.value);
+        render();
+      });
+      container.querySelector('[data-in="elev"]').addEventListener("input", (e) => {
+        state.elevDeg = Number(e.target.value);
+        render();
+      });
+    }
+
+    render();
+  }
+
+  /* ========================================================================
      PUBLIC API
      ======================================================================== */
   const registry = {
@@ -1047,7 +1223,9 @@ window.TelecomSims = (() => {
     "qam-lab": mountQamLab,
     "numerology-lab": mountNumerologyLab,
     "shannon-lab": mountShannonLab,
-    "ran-log-lab": mountRanLogLab
+    "ran-log-lab": mountRanLogLab,
+    "epc-5gc-lab": mountEpc5gcLab,
+    "ntn-orbit-lab": mountNtnOrbitLab
   };
 
   function mountAll(root = document) {

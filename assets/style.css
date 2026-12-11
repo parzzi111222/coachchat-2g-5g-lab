@@ -2075,3 +2075,450 @@ input[type="range"] {
     letter-spacing: 0.08em;
   }
 }
+
+/* ==========================================================================
+   COACHCHAT 2.0 ADDITIONS (Search, Continue, Weak Spots, Cheatsheet, Print)
+   ========================================================================== */
+
+.search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 12px/1 var(--font-mono);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.search-trigger:hover { border-color: var(--accent); color: var(--ink); }
+
+.search-trigger kbd {
+  padding: 2px 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  font: 700 10.5px/1 var(--font-mono);
+  color: var(--accent);
+}
+
+.btn-warn {
+  border-color: var(--copper);
+  background: var(--copper-soft);
+  color: var(--copper);
+}
+
+.btn-warn:hover:not(:disabled) {
+  border-color: var(--copper);
+  background: var(--copper);
+  color: #0b0b0c;
+}
+
+/* Continue Banner */
+.continue-banner {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.continue-main {
+  padding: 22px 24px;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.continue-main h2 { margin: 6px 0 4px; font-size: 24px; }
+
+.continue-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-actions-grid.four-cols {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.checkpoint-line {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.checkpoint-line strong { color: var(--ink); font-weight: 600; }
+
+/* Sidebar Lesson Switcher */
+.lesson-switcher {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 18px;
+}
+
+.ls-pill {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font: 700 11px/1 var(--font-mono);
+  text-decoration: none;
+}
+
+.ls-pill:hover { border-color: var(--ink); color: var(--ink); }
+.ls-pill.done { border-color: var(--ok); color: var(--ok); }
+.ls-pill.active { border-color: var(--accent); background: var(--accent); color: #ffffff; }
+
+/* Interleaving Warm-up */
+.interleaving-box {
+  margin: 0 0 22px;
+  padding: 14px 18px;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--copper);
+  background: var(--surface);
+}
+
+.interleaving-box summary {
+  cursor: pointer;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.interleaving-slot {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* Open Question Smart Review («Объясни обратно») */
+.open-btn-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.hint-inline { border-top: 0 !important; padding-top: 0 !important; }
+
+.open-review-card {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+}
+
+.open-review-row { margin-bottom: 12px; }
+.open-review-row:last-of-type { margin-bottom: 10px; }
+.open-review-row p { margin: 4px 0 0; font-size: 14.5px; }
+
+.kw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.open-grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* Weak Spots Panel & Formula Trainer */
+.weak-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--ok);
+  background: var(--surface);
+}
+
+.weak-panel.has-weak { border-left-color: var(--accent); }
+.weak-panel h3 { margin: 4px 0 0; }
+.weak-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.formula-box {
+  padding: 20px 22px;
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--copper);
+  background: var(--surface);
+}
+
+/* EPC <-> 5GC Mapper */
+.epc-map-grid {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.epc-col { display: flex; flex-direction: column; gap: 6px; }
+
+.epc-btn {
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.epc-btn strong { display: block; font: 700 14px/1.2 var(--font-mono); }
+.epc-btn span { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.epc-btn:hover { border-color: var(--accent); }
+.epc-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+
+.epc-detail {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.epc-arrow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.epc-pill {
+  flex: 1 1 140px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.epc-pill.is-5g { border-color: var(--accent); background: var(--accent-soft); }
+.epc-pill span { display: block; font: 700 10px/1 var(--font-mono); color: var(--muted); text-transform: uppercase; }
+.epc-pill strong { display: block; margin-top: 4px; font: 700 17px/1.2 var(--font-mono); }
+.epc-arrow { font-size: 22px; color: var(--accent); font-weight: 700; }
+
+/* Cheatsheet Formula Cards & Knowledge Graph */
+.formula-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 24px;
+}
+
+.fcard {
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--accent);
+  background: var(--surface);
+}
+
+.fcard span { display: block; font: 600 11px/1.3 var(--font-mono); color: var(--muted); text-transform: uppercase; }
+.fcard code { display: inline-block; margin: 8px 0 6px; font-size: 15px; font-weight: 700; }
+.fcard small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+
+.kg-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 16px;
+  margin: 14px 0 24px;
+}
+
+.kg-nodes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kg-node {
+  padding: 11px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.kg-node:hover { border-color: var(--ink); }
+.kg-node.is-linked { border-color: var(--copper); background: var(--copper-soft); }
+.kg-node.is-selected { border-color: var(--accent); border-top: 3px solid var(--accent); background: var(--accent-soft); }
+
+.kg-id { font: 600 10px/1.2 var(--font-mono); color: var(--muted); }
+.kg-node strong { font-size: 13.5px; line-height: 1.25; }
+.kg-st { font: 700 10px/1 var(--font-mono); color: var(--muted); margin-top: auto; padding-top: 4px; }
+.kg-st.done { color: var(--ok); }
+
+.kg-inspector {
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.kg-edges { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.kg-edge-item { margin: 6px 0; font-size: 13.5px; line-height: 1.45; }
+
+/* Lab Checklist */
+.checklist-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 24px;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14.5px;
+  cursor: pointer;
+}
+
+.checklist-item.is-checked {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.checklist-item input { margin-top: 4px; accent-color: var(--ok); }
+
+/* Flashcard Mnemonic & Filter Strip */
+.fc-mnemonic {
+  margin-top: 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--copper);
+  background: var(--copper-soft);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.active-filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  font-size: 13.5px;
+}
+
+/* Global Search Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: start center;
+  padding: 72px 16px 24px;
+}
+
+.modal-backdrop[hidden] { display: none; }
+
+.modal-dialog {
+  width: 100%;
+  max-width: 640px;
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--accent);
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.modal-search-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-search-input {
+  flex: 1 1 0;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 16px/1.3 var(--font-body);
+  outline: none;
+}
+
+.modal-search-results {
+  max-height: 62vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.search-hit:hover { background: var(--surface-2); }
+.search-hit .tag { align-self: flex-start; }
+
+@media (max-width: 980px) {
+  .continue-banner,
+  .kg-grid,
+  .epc-map-grid { grid-template-columns: 1fr; }
+  .quick-actions-grid.four-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .formula-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .search-trigger-text, .search-trigger kbd { display: none; }
+  .quick-actions-grid.four-cols,
+  .formula-cards-grid,
+  .kg-nodes { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   PRINT / PDF (Светлая версия для шпаргалки и конспектов)
+   ========================================================================== */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  :root, [data-theme="dark"], [data-theme="light"] {
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f4f3ee;
+    --ink: #111111;
+    --muted: #555550;
+    --line: #d4d1c7;
+    --line-strong: #949087;
+    --accent: #b31217;
+    --code-bg: #f3f2ee;
+    --code-ink: #111111;
+  }
+  .topbar, .site-footer, .progress-bar, .no-print, .lesson-sidebar, .footer-nav { display: none !important; }
+  body { background: #ffffff; font-size: 9.5pt; line-height: 1.4; }
+  .app-root { padding: 0; }
+  .wrap { max-width: none; }
+  .formula-cards-grid { grid-template-columns: repeat(3, 1fr); gap: 6pt; }
+  .fcard, .callout, .checklist-item { break-inside: avoid; }
+  table { font-size: 8.5pt; }
+}

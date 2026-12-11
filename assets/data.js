@@ -1,1076 +1,173 @@
 /* ==========================================================================
-   CoachCHAT · 2G–5G Interactive Study Site
-   База данных: полные конспекты занятий 01 и 02, план курса,
-   тесты с автопроверкой (MCQ + расчёты + кейсы), открытые вопросы,
-   термины для карточек и мини-игры на сопоставление.
+   CoachCHAT 2.0 · Core Data (data.js)
+   План курса (01–07), карта знаний, таблица лицензий, лабораторный чек-лист,
+   шпаргалка команд srsRAN/Open5GS, мини-игры и 46 карточек с мнемониками.
    ========================================================================== */
 
 window.COURSE_DATA = {
   meta: {
-    title: "Конспекты занятий",
-    eyebrow: "CoachCHAT · учебные материалы",
-    lede: "Интерактивный учебный портал по мобильным сетям 2G–5G: конспекты, живые радио-симуляторы, тесты с мгновенной проверкой и тренажёр терминов.",
+    title: "Конспекты и лаборатория 2G–5G",
+    eyebrow: "CoachCHAT · учебная оболочка",
+    lede: "Одна точка входа: 7 полноценных занятий от каркаса 2G–5G до OCUDU, VoLTE и 5G NTN, 9 живых симуляторов, тесты, числовые тренажёры, интервальные карточки и шпаргалка для печати.",
     sprint: "15.12.2026",
-    level: "L2–L3",
+    level: "L2–L3 (закрепление L3–L4)",
     updated: "11.12.2026",
-    format: "конспект + симуляторы + тесты"
+    format: "7 занятий · офлайн PWA"
   },
 
   roadmap: [
     {
       id: "lesson-01",
       num: "01",
+      stage: "Этап 0",
+      topicId: "net-006",
+      domain: "Сети связи",
       title: "Карта сети 2G–5G",
-      sub: "Этап 0 · Эволюция сотовых сетей · 09.12.2026",
-      topicCode: "net-006",
-      available: true,
+      sub: "Этап 0 · Эволюция сотовых сетей · net-006",
       readTime: "15–20 мин",
-      summary: "Каркас UE → RAN → Core → внешний мир, плоскости C/U-plane, эволюция 2G–5G, путь пакета и раскладка инструментов курса."
+      checkpoint: "Объяснить путь UE → RAN → Core → интернет и разницу 2G/3G/4G/5G",
+      summary: "Каркас мобильной сети, плоскости Control/User plane, эволюция поколений, путь пакета и раскладка инструментов курса."
     },
     {
       id: "lesson-02",
       num: "02",
+      stage: "Этап F",
+      topicId: "rad-003",
+      domain: "Радио и сигналы",
       title: "Сигналы и процессы",
-      sub: "Этап F · Спектр, модуляция, OFDM, MIMO · 11.12.2026",
-      topicCode: "rad-003",
-      available: true,
+      sub: "Этап F · Фундамент радио · rad-003",
       readTime: "25–35 мин",
-      summary: "Частота и длина волны, спектр и PRB, QAM-созвездия, OFDM и нумерология 5G, MIMO, SINR/Шеннон и чтение логов RAN."
+      checkpoint: "Объяснить спектр, модуляцию, OFDM, MIMO, SINR и как это видно в логах RAN",
+      summary: "Частота и длина волны, спектр и PRB, QAM-созвездия, OFDM и нумерология 5G, MIMO, предел Шеннона и Link Adaptation."
     },
     {
       id: "lesson-03",
       num: "03",
-      title: "4G: EPC, eNB, путь пакета",
-      sub: "Этап 1 · Архитектура LTE",
-      available: false,
-      preview: "Подробный разбор MME, SGW, PGW, HSS, интерфейсов S1-MME, S1-U, S5/S8 и процедуры Attach в LTE."
+      stage: "Этап 1",
+      topicId: "net-002",
+      domain: "Сети связи",
+      title: "4G: EPC, eNB и путь пакета",
+      sub: "Этап 1 · Архитектура LTE · net-001 / net-002",
+      readTime: "20–25 мин",
+      checkpoint: "Объяснить роли MME, HSS, SGW, PGW, интерфейсы S1/S5/S6a и процедуру Attach",
+      summary: "Разбор ядра EPC («MME думает, SGW везёт, PGW выпускает, HSS помнит»), GTP-U туннели, Default Bearer и детальный путь пакета."
     },
     {
       id: "lesson-04",
       num: "04",
-      title: "srsRAN 4G + Open5GS EPC",
-      sub: "Этап 1 · Кто есть кто на стенде",
-      available: false,
-      preview: "Практика сборки стенда: конфиги srsENB/srsUE, подключение к Open5GS, анализ pcap в Wireshark."
+      stage: "Этап 1",
+      topicId: "net-001",
+      domain: "Сети связи",
+      title: "srsRAN 4G + Open5GS EPC на стенде",
+      sub: "Этап 1 · Кто есть кто на стенде · net-001 + net-002",
+      readTime: "20–25 мин",
+      checkpoint: "Разводить srsRAN 4G и OCUDU, понимать связку srsENB ↔ Open5GS, порты и лицензии",
+      summary: "Состав srsRAN 4G (srsUE/srsENB/srsEPC), отличие от srsRAN Project/OCUDU, карта стенда, шпаргалка команд и лицензия AGPL-3.0."
     },
     {
       id: "lesson-05",
       num: "05",
-      title: "IMS и VoLTE",
-      sub: "Этап 2 · Голос в LTE",
-      available: false,
-      preview: "SIP-сигнализация, P-CSCF / I-CSCF / S-CSCF, выделенный QCI 1 bearer для голоса в IMS4G."
+      stage: "Этап 2",
+      topicId: "net-004",
+      domain: "Сети связи",
+      title: "IMS и VoLTE: голос в LTE",
+      sub: "Этап 2 · Голос поверх пакетной сети · net-004",
+      readTime: "15–20 мин",
+      checkpoint: "Объяснить установление VoLTE-вызова по шагам, роли SIP и P/I/S-CSCF",
+      summary: "Почему в LTE нет CS-канала, стек Open5GS + Kamailio IMS + FHoSS (IMS4G), SIP-сигнализация (QCI 5) и голос (QCI 1)."
     },
     {
       id: "lesson-06",
       num: "06",
+      stage: "Этап 3",
+      topicId: "net-003",
+      domain: "Сети связи",
       title: "5G SA: OCUDU + Open5GS 5GC",
-      sub: "Этап 3 · CU/DU и 5G Core",
-      available: false,
-      preview: "Service-Based Architecture (AMF, SMF, UPF), функциональное разделение gNB на CU и DU, PDU session."
+      sub: "Этап 3 · CU/DU и сервис-ориентированное ядро · net-003",
+      readTime: "20–25 мин",
+      checkpoint: "Сравнить EPC и 5GC, объяснить CU/DU split и место OCUDU (Linux Foundation)",
+      summary: "Преемственность srsRAN Project → OCUDU (BSD 3-Clause), архитектура CU/DU/RU (O-RAN), узлы 5GC (AMF, SMF, UPF, UDM, AUSF, NRF)."
     },
     {
       id: "lesson-07",
       num: "07",
-      title: "QuaDRiGa, NTN, WiMAX",
-      sub: "Этапы 4–6 · Радиоканал и смежные темы",
-      available: false,
-      preview: "Геометрическое стохастическое моделирование каналов в QuaDRiGa, спутниковые сети 5G NTN и архитектура WiMAX."
+      stage: "Этапы 4–6",
+      topicId: "rad-001",
+      domain: "Радио и смежные",
+      title: "QuaDRiGa, 5G NTN и WiMAX",
+      sub: "Этапы 4–6 · Канальные модели, спутники и история · rad-001 / rad-002 / net-005",
+      readTime: "20–25 мин",
+      checkpoint: "Объяснить роль QuaDRiGa, физику 5G NTN (задержка и доплер) и отличие WiMAX от LTE",
+      summary: "Моделирование MIMO-каналов в QuaDRiGa (non-commercial), орбиты LEO/MEO/GEO в 5G NTN и исторический разбор WiMAX (IEEE 802.16)."
     }
   ],
 
-  lessons: {
-    "lesson-01": {
-      id: "lesson-01",
-      num: "01",
-      title: "Карта сети 2G–5G",
-      lede: "Каркас любой мобильной сети: устройство → радиосеть → ядро → внешний мир. Поколения меняют детали, но не саму схему.",
-      chips: [
-        { k: "Дата", v: "09.12.2026" },
-        { k: "Редакция", v: "2" },
-        { k: "Этап", v: "0" },
-        { k: "Тема", v: "net-006" }
-      ],
-      memo: "Любая мобильная сеть — это три звена: устройство (UE), радиосеть (RAN) и ядро (Core), которое соединяет её с интернетом и телефонной сетью. Поколения 2G–5G меняют устройство этих звеньев, но каркас остаётся одним.",
-      why: "На стенде и в работе ты будешь видеть команды, логи и конфиги srsRAN, Open5GS, OCUDU. Без каркаса они выглядят как случайный набор имён. Каркас даёт каждой команде место: это радио, ядро или выход во внешнюю сеть. Дальше все темы курса раскладываются по этой схеме.",
-      toc: [
-        { id: "framework", title: "Каркас" },
-        { id: "generations", title: "Поколения" },
-        { id: "packet-path", title: "Путь пакета за пять шагов" },
-        { id: "topics", title: "Где сидят темы" },
-        { id: "pitfalls", title: "Подводные камни" },
-        { id: "terms", title: "Термины" },
-        { id: "quiz", title: "Интерактивный мини-квиз" },
-        { id: "summary", title: "Итог" }
-      ],
-      bodyHtml: `
-        <h2 id="framework">Каркас</h2>
-        <p>Смотри на любую мобильную сеть как на три звена и выход наружу. Всё остальное — детали внутри этих звеньев.</p>
-
-        <div class="sim-box" data-sim="network-arch"></div>
-
-        <ul>
-          <li><strong>UE (User Equipment)</strong> — телефон, модем, модуль.</li>
-          <li><strong>RAN (Radio Access Network)</strong> — радиоучасток: базовая станция и управление радиоресурсами.</li>
-          <li><strong>Core (Core Network)</strong> — аутентификация по SIM, сессии, мобильность, выход во внешние сети.</li>
-          <li><strong>Внешний мир</strong> — интернет и телефонная сеть (PSTN). IMS — голосовая надстройка над пакетной сетью, а не отдельное звено каркаса.</li>
-        </ul>
-
-        <p><strong>Интуиция.</strong> RAN — вахта и лифт: доводят до нужного этажа. Core — администрация: проверяет пропуск и соединяет с городом. UE — ты сам.</p>
-
-        <h3>Две плоскости</h3>
-        <table class="responsive">
-          <thead>
-            <tr><th>Плоскость</th><th>Что делает</th><th>Аналогия</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-label="Плоскость"><strong>Control plane</strong></td>
-              <td data-label="Что делает">сигнализация: кто ты, можно ли тебе, куда подключиться, как переключиться</td>
-              <td data-label="Аналогия">паспортный контроль</td>
-            </tr>
-            <tr>
-              <td data-label="Плоскость"><strong>User plane</strong></td>
-              <td data-label="Что делает">сам трафик: сайты, видео, голос</td>
-              <td data-label="Аналогия">багаж</td>
-            </tr>
-          </tbody>
-        </table>
-        <p>Если не различать плоскости, логи и команды выглядят случайным набором.</p>
-
-        <h2 id="generations">Поколения</h2>
-        <table class="responsive table-gen">
-          <thead>
-            <tr><th>Поколение</th><th>Радио</th><th>Ядро</th><th>Услуги</th><th>Главная идея</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-label="Поколение"><strong>2G</strong></td>
-              <td data-label="Радио">GSM, BTS + BSC</td>
-              <td data-label="Ядро">CS + PS (GPRS/EDGE)</td>
-              <td data-label="Услуги">голос, SMS, медленные данные</td>
-              <td data-label="Главная идея">цифровой голос</td>
-            </tr>
-            <tr>
-              <td data-label="Поколение"><strong>3G</strong></td>
-              <td data-label="Радио">UMTS/WCDMA, NodeB + RNC</td>
-              <td data-label="Ядро">CS + PS</td>
-              <td data-label="Услуги">голос, мобильный интернет</td>
-              <td data-label="Главная идея">данные для масс</td>
-            </tr>
-            <tr>
-              <td data-label="Поколение"><strong>4G</strong></td>
-              <td data-label="Радио">LTE, eNB</td>
-              <td data-label="Ядро">EPC, all-IP</td>
-              <td data-label="Услуги">данные, VoLTE через IMS</td>
-              <td data-label="Главная идея">всё в IP</td>
-            </tr>
-            <tr>
-              <td data-label="Поколение"><strong>5G</strong></td>
-              <td data-label="Радио">NR, gNB (CU/DU)</td>
-              <td data-label="Ядро">5GC, SBA</td>
-              <td data-label="Услуги">данные, slicing, low latency, VoNR</td>
-              <td data-label="Главная идея">сеть под разные типы трафика</td>
-            </tr>
-          </tbody>
-        </table>
-        <p><strong>Ключевая мысль:</strong> поколение — это не только «скорость». Меняются радио, ядро и услуги.</p>
-
-        <h2 id="packet-path">Путь пакета за пять шагов</h2>
-        <div class="sim-box" data-sim="packet-flow"></div>
-
-        <ol class="steps">
-          <li><b>UE находит соту</b> и устанавливает радио-соединение.</li>
-          <li><b>Core аутентифицирует SIM.</b></li>
-          <li><b>Создаётся сессия:</b> bearer в 4G или PDU session в 5G.</li>
-          <li><b>Трафик идёт по user plane:</b> UE → RAN → транспорт → core → интернет.</li>
-          <li><b>Handover:</b> при переходе между сотами RAN и core переводят UE, сессия сохраняется.</li>
-        </ol>
-
-        <p><strong>Практика.</strong> Открываешь сайт: DNS и HTTP идут по user plane; control plane параллельно может решать, что ты переехал в другую соту.</p>
-        <p><strong>Голос.</strong> 2G/3G — отдельный CS-канал; 4G — VoLTE через IMS; 5G SA — VoNR. В 5G NSA голос обычно идёт через VoLTE на LTE-якоре. IMS (в лаборатории — IMS4G) — голосовая надстройка над пакетной сетью, а не отдельная сеть.</p>
-
-        <h2 id="topics">Где сидят темы</h2>
-        <div class="filter-bar" data-topic-filter>
-          <button type="button" class="filter-chip active" data-layer="all">Все слои</button>
-          <button type="button" class="filter-chip" data-layer="RAN">RAN</button>
-          <button type="button" class="filter-chip" data-layer="Core">Core</button>
-          <button type="button" class="filter-chip" data-layer="IMS">IMS</button>
-          <button type="button" class="filter-chip" data-layer="Радио">Радио</button>
-        </div>
-        <table class="responsive" id="topics-table">
-          <thead>
-            <tr><th>Тема</th><th>Слой</th><th>Что это</th></tr>
-          </thead>
-          <tbody>
-            <tr data-layer-tags="RAN UE">
-              <td data-label="Тема"><strong>srsRAN 4G</strong></td>
-              <td data-label="Слой"><span class="tag">RAN + UE</span></td>
-              <td data-label="Что это">открытый 4G-стек: srsENB, srsUE, srsEPC</td>
-            </tr>
-            <tr data-layer-tags="Core">
-              <td data-label="Тема"><strong>Open5GS</strong></td>
-              <td data-label="Слой"><span class="tag">Core</span></td>
-              <td data-label="Что это">открытое ядро: EPC для 4G, 5GC для 5G</td>
-            </tr>
-            <tr data-layer-tags="IMS">
-              <td data-label="Тема"><strong>IMS4G / VoLTE</strong></td>
-              <td data-label="Слой"><span class="tag">IMS</span></td>
-              <td data-label="Что это">голосовая надстройка</td>
-            </tr>
-            <tr data-layer-tags="RAN">
-              <td data-label="Тема"><strong>OCUDU</strong></td>
-              <td data-label="Слой"><span class="tag">RAN</span></td>
-              <td data-label="Что это">5G CU/DU, преемник srsRAN Project</td>
-            </tr>
-            <tr data-layer-tags="RAN">
-              <td data-label="Тема"><strong>WiMAX</strong></td>
-              <td data-label="Слой"><span class="tag">RAN</span></td>
-              <td data-label="Что это">альтернативный радиостандарт</td>
-            </tr>
-            <tr data-layer-tags="Радио">
-              <td data-label="Тема"><strong>QuaDRiGa</strong></td>
-              <td data-label="Слой"><span class="tag">Радио</span></td>
-              <td data-label="Что это">модель радиоканала</td>
-            </tr>
-            <tr data-layer-tags="RAN Радио">
-              <td data-label="Тема"><strong>5G NTN</strong></td>
-              <td data-label="Слой"><span class="tag">RAN + спутник</span></td>
-              <td data-label="Что это">неземная сеть</td>
-            </tr>
-          </tbody>
-        </table>
-        <p>Список не случайный: он раскладывается по каркасу. Сначала каркас, потом каждый компонент на своё место.</p>
-
-        <h2 id="pitfalls">Подводные камни</h2>
-        <div class="pitfall-grid">
-          <div class="pitfall-card">
-            <span class="pitfall-num">01</span>
-            <strong>«2G — нет интернета» — упрощение.</strong>
-            <p>Пакетные данные были: GPRS, потом EDGE. Медленно, но не «ноль».</p>
-          </div>
-          <div class="pitfall-card">
-            <span class="pitfall-num">02</span>
-            <strong>RAN ≠ Core.</strong>
-            <p>srsRAN 4G/OCUDU и Open5GS — разные звенья. Их соединяют, а не сравнивают «что лучше».</p>
-          </div>
-          <div class="pitfall-card">
-            <span class="pitfall-num">03</span>
-            <strong>5G NSA vs SA.</strong>
-            <p>NSA — 5G-радио с опорой на 4G-ядро; SA — отдельное 5GC. Для лаборатории это критично.</p>
-          </div>
-          <div class="pitfall-card">
-            <span class="pitfall-num">04</span>
-            <strong>Control plane vs user plane.</strong>
-            <p>Без этого различия логи и команды выглядят случайным набором.</p>
-          </div>
-        </div>
-
-        <h2 id="terms">Термины</h2>
-        <table class="responsive">
-          <thead>
-            <tr><th>Термин</th><th>Оригинал</th><th>Смысл</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Термин"><strong>UE</strong></td><td data-label="Оригинал">User Equipment</td><td data-label="Смысл">устройство</td></tr>
-            <tr><td data-label="Термин"><strong>RAN</strong></td><td data-label="Оригинал">Radio Access Network</td><td data-label="Смысл">радиоучасток</td></tr>
-            <tr><td data-label="Термин"><strong>Core</strong></td><td data-label="Оригинал">Core Network</td><td data-label="Смысл">ядро</td></tr>
-            <tr><td data-label="Термин"><strong>eNB / gNB</strong></td><td data-label="Оригинал">evolved NodeB / next-gen NodeB</td><td data-label="Смысл">базовая станция 4G / 5G</td></tr>
-            <tr><td data-label="Термин"><strong>EPC / 5GC</strong></td><td data-label="Оригинал">Evolved Packet Core / 5G Core</td><td data-label="Смысл">ядро 4G / 5G</td></tr>
-            <tr><td data-label="Термин"><strong>CS / PS</strong></td><td data-label="Оригинал">Circuit Switched / Packet Switched</td><td data-label="Смысл">коммутация каналов / пакетов</td></tr>
-            <tr><td data-label="Термин"><strong>Bearer / PDU session</strong></td><td data-label="Оригинал">—</td><td data-label="Смысл">сессия трафика в 4G / 5G</td></tr>
-            <tr><td data-label="Термин"><strong>C-plane / U-plane</strong></td><td data-label="Оригинал">Control / User plane</td><td data-label="Смысл">сигнализация / трафик</td></tr>
-          </tbody>
-        </table>
-
-        <h2 id="quiz">Интерактивный мини-квиз</h2>
-        <div class="lesson-quiz-slot" data-lesson-quiz="lesson-01"></div>
-
-        <h2 id="summary">Итог</h2>
-        <ul>
-          <li>Каркас: <strong>UE → RAN → Core → внешний мир</strong>.</li>
-          <li>Поколения меняют радио, ядро и услуги, но не отменяют каркас.</li>
-          <li>Все темы курса раскладываются по каркасу; дальше идём по слоям.</li>
-        </ul>
-
-        <div class="callout warn">
-          <p class="label">Источники</p>
-          <p>Материалы Тихвинского В. О. — со слов пользователя; условия использования и коммерция уточняются. Проверенные первоисточники: <a href="https://docs.srsran.com/projects/4g" target="_blank" rel="noopener">srsRAN 4G</a>, <a href="https://open5gs.org/open5gs/docs/" target="_blank" rel="noopener">Open5GS</a>, <a href="https://github.com/ocudu/ocudu" target="_blank" rel="noopener">OCUDU</a>. Ссылки на 3GPP добавляются после проверки.</p>
-        </div>
-      `,
-      openQuestions: [
-        {
-          id: "l1-open-1",
-          q: "Чем RAN отличается от Core? Одно предложение.",
-          hint: "Раздели доступ к сети и управление сетью.",
-          answer: "RAN доводит радио до устройства и управляет радиоресурсами. Core проверяет SIM, держит сессии и мобильность, выпускает трафик во внешние сети. RAN — доступ, Core — управление и выход."
-        },
-        {
-          id: "l1-open-2",
-          q: "Где в цепочке стоит Open5GS, а где srsRAN 4G? Что с чем соединяется?",
-          hint: "Одно звено — радио, другое — ядро.",
-          answer: "Open5GS — это Core: EPC для 4G, 5GC для 5G. srsRAN 4G — это 4G-стек: srsENB (RAN) и srsUE (сторона UE); его srsEPC в связке с Open5GS не нужен. srsENB соединяется с MME по S1-MME и с SGW по S1-U; PGW стоит за SGW и соединяется по S5/S8."
-        },
-        {
-          id: "l1-open-3",
-          q: "Почему «2G — нет интернета» — упрощение? Что там было вместо «нет»?",
-          hint: "Вспомни GPRS и EDGE.",
-          answer: "GPRS и EDGE давали пакетные данные: WAP, почту, медленный веб. «Нет интернета» — бытовое упрощение: не было привычного быстрого интернета, а не передачи данных вообще."
-        }
-      ],
-      nextLesson: { id: "lesson-02", label: "Дальше: Занятие 02 «Сигналы и процессы» →" }
-    },
-
-    "lesson-02": {
-      id: "lesson-02",
-      num: "02",
-      title: "Сигналы и процессы",
-      lede: "Как биты превращаются в радиоволну: частота, модуляция, OFDM, MIMO — и почему без этого логи RAN читаются как шум.",
-      chips: [
-        { k: "Дата", v: "11.12.2026" },
-        { k: "Редакция", v: "1" },
-        { k: "Этап", v: "F" },
-        { k: "Тема", v: "rad-003" }
-      ],
-      memo: "Сигнал — колебание во времени; спектр — оно же по частотам. Модуляция превращает биты в изменения несущей. OFDM режет широкий канал на много узких поднесущих, чтобы пережить многолучевость. MIMO добавляет антенны и пространственные слои. Шум, помехи и замирания решают, какая модуляция и какой MCS выживут.",
-      why: "В логах srsRAN и OCUDU ты увидишь <code>PRB</code>, <code>MCS</code>, <code>rank</code>, <code>RSRP</code>, <code>SINR</code>, <code>SCS</code>, <code>bandwidth</code>. Без этой базы числа выглядят случайными: «почему скорость упала», «почему станция выбрала QPSK», «почему 5G в этом диапазоне работает иначе». Сигналы — фундамент для 4G/5G RAN: дальше эти же слова будут в конфигах и логах.",
-      toc: [
-        { id: "signal", title: "Сигнал: время и частота" },
-        { id: "spectrum", title: "Спектр и полоса" },
-        { id: "modulation", title: "Модуляция: биты на несущей" },
-        { id: "ofdm", title: "OFDM: много поднесущих" },
-        { id: "mimo", title: "MIMO: несколько антенн" },
-        { id: "noise", title: "Шум, SINR и замирания" },
-        { id: "ran", title: "Как это видно в RAN" },
-        { id: "terms", title: "Термины" },
-        { id: "quiz", title: "Интерактивный мини-квиз" },
-        { id: "summary", title: "Итог" }
-      ],
-      bodyHtml: `
-        <h2 id="signal">Сигнал: время и частота</h2>
-        <p><strong>Сигнал</strong> — физическая величина, которая меняется во времени: напряжение на антенне, напряжённость электрического поля. Простейший сигнал — синусоида. У неё три параметра:</p>
-        <ul>
-          <li><strong>амплитуда</strong> — «высота» колебания;</li>
-          <li><strong>частота</strong> <code>f</code> — сколько периодов в секунду, герцы;</li>
-          <li><strong>фаза</strong> — с какого места начинается колебание.</li>
-        </ul>
-
-        <p>Период и частота связаны:</p>
-        <pre><code>T = 1 / f</code></pre>
-        <p>Если частота 100 МГц, период — 10 нс. Если 1 ГГц — 1 нс. Это масштаб, в котором работает радио: наносекунды.</p>
-
-        <p>Длина волны:</p>
-        <pre><code>λ = c / f,   c ≈ 3·10⁸ м/с</code></pre>
-
-        <div class="sim-box" data-sim="wave-lab"></div>
-
-        <table class="responsive">
-          <thead>
-            <tr><th>Частота</th><th>Длина волны</th><th>Бытовой ориентир</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-label="Частота"><strong>700 МГц</strong></td>
-              <td data-label="Длина волны">≈ 43 см</td>
-              <td data-label="Ориентир">низкий диапазон, лучше проходит сквозь стены</td>
-            </tr>
-            <tr>
-              <td data-label="Частота"><strong>2,6 ГГц</strong></td>
-              <td data-label="Длина волны">≈ 11,5 см</td>
-              <td data-label="Ориентир">средний диапазон 4G/5G</td>
-            </tr>
-            <tr>
-              <td data-label="Частота"><strong>3,5 ГГц</strong></td>
-              <td data-label="Длина волны">≈ 8,6 см</td>
-              <td data-label="Ориентир">основной 5G-диапазон в РФ и Европе</td>
-            </tr>
-            <tr>
-              <td data-label="Частота"><strong>28 ГГц</strong></td>
-              <td data-label="Длина волны">≈ 1,1 см</td>
-              <td data-label="Ориентир">миллиметровый диапазон: много полосы, мало дальности</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <p><strong>Интуиция.</strong> Низкая частота лучше огибает препятствия и дальше идёт, но для неё нужны большие антенны и обычно меньше свободной полосы. Высокая частота даёт широкие каналы и маленькие антенны, но быстрее затухает и хуже проходит через стены.</p>
-        <p>Один и тот же сигнал можно смотреть двумя способами: <strong>во времени</strong> (осциллограмма) и <strong>по частотам</strong> (спектр). Это не два разных сигнала, а два представления одного.</p>
-
-        <h2 id="spectrum">Спектр и полоса</h2>
-        <p><strong>Спектр</strong> показывает, какие частоты есть в сигнале и с какой амплитудой. Чистая синусоида — одна узкая линия. Реальный модулированный сигнал занимает <strong>полосу</strong> — диапазон частот вокруг несущей.</p>
-        <ul>
-          <li><strong>Несущая</strong> <code>f_c</code> — центральная частота, на которую «садится» информация.</li>
-          <li><strong>Полоса канала</strong> <code>B</code> — сколько частот отведено сигналу.</li>
-          <li><strong>Гард-интервалы</strong> — пустые края полосы, чтобы не мешать соседним каналам.</li>
-        </ul>
-        <p>Чем шире полоса, тем больше данных можно передать за секунду — но тем больше шума попадает в приёмник и тем сложнее радио.</p>
-
-        <table class="responsive">
-          <thead>
-            <tr><th>Система</th><th>Типичная полоса одного канала</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Система"><strong>LTE</strong></td><td data-label="Полоса">1,4 / 3 / 5 / 10 / 15 / 20 МГц</td></tr>
-            <tr><td data-label="Система"><strong>5G NR, FR1</strong></td><td data-label="Полоса">до 100 МГц на несущую</td></tr>
-            <tr><td data-label="Система"><strong>5G NR, FR2</strong></td><td data-label="Полоса">до 400 МГц на несущую</td></tr>
-          </tbody>
-        </table>
-
-        <p><strong>PRB (Physical Resource Block)</strong> — минимальная «плитка» частоты и времени, которую планировщик выдаёт пользователю. В одном PRB 12 поднесущих. В LTE PRB занимает 180 кГц (12 × 15 кГц) и 0,5 мс. В 5G размер по частоте тот же — 12 поднесущих, а по времени зависит от нумерологии.</p>
-        <p>В логе <code>PRB</code> — это не «скорость», а сколько частотных плиток выделено. Скорость ещё зависит от модуляции, кодирования, MIMO и числа пользователей.</p>
-
-        <h2 id="modulation">Модуляция: биты на несущей</h2>
-        <p><strong>Модуляция</strong> — способ наложить информацию на несущую. Менять можно амплитуду, частоту или фазу:</p>
-        <ul>
-          <li><strong>AM / FM</strong> — аналоговая модуляция: амплитуда или частота;</li>
-          <li><strong>ASK / FSK / PSK</strong> — цифровые аналоги;</li>
-          <li><strong>QAM</strong> — амплитуда и фаза одновременно. Именно QAM используют LTE и 5G для данных.</li>
-        </ul>
-
-        <p>QAM удобно рисовать <strong>созвездием</strong>: точки на плоскости, каждая точка — одно состояние сигнала (символ). Чем больше точек, тем больше бит в одном символе:</p>
-
-        <div class="sim-box" data-sim="qam-lab"></div>
-
-        <table class="responsive">
-          <thead>
-            <tr><th>Модуляция</th><th>Биты на символ</th><th>Точек</th><th>Когда выбирают</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Модуляция"><strong>QPSK</strong></td><td data-label="Биты">2</td><td data-label="Точек">4</td><td data-label="Когда">плохой SNR, дальняя граница соты</td></tr>
-            <tr><td data-label="Модуляция"><strong>16-QAM</strong></td><td data-label="Биты">4</td><td data-label="Точек">16</td><td data-label="Когда">средний SNR</td></tr>
-            <tr><td data-label="Модуляция"><strong>64-QAM</strong></td><td data-label="Биты">6</td><td data-label="Точек">64</td><td data-label="Когда">хороший SNR</td></tr>
-            <tr><td data-label="Модуляция"><strong>256-QAM</strong></td><td data-label="Биты">8</td><td data-label="Точек">256</td><td data-label="Когда">очень хороший SNR, близко к станции</td></tr>
-          </tbody>
-        </table>
-
-        <p>Формула скорости:</p>
-        <pre><code>R_b = R_s · log₂(M)</code></pre>
-        <p>где <code>R_s</code> — символьная скорость, <code>M</code> — число точек созвездия. Пример: 20 млн символов в секунду и 64-QAM дают 20 × 6 = 120 Мбит/с «сырых» бит. После кодирования и служебных данных полезная скорость будет ниже.</p>
-
-        <div class="callout memo">
-          <p class="label">Главный компромисс</p>
-          <p>Чем выше порядок QAM, тем больше бит в символе, но тем плотнее точки и тем меньше расстояние между ними. Шум и помехи «смазывают» точки — при плохом SNR 256-QAM просто не декодируется. Поэтому станция не ставит максимальную модуляцию всегда: она подбирает <strong>MCS</strong> — modulation and coding scheme, комбинацию модуляции и скорости кода.</p>
-        </div>
-
-        <table class="responsive">
-          <thead>
-            <tr><th>Ситуация</th><th>Что выберет RAN</th><th>Почему</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Ситуация">SINR низкий, далеко от станции</td><td data-label="Выбор">QPSK, низкая кодовая скорость</td><td data-label="Почему">нужно выжить, а не ускориться</td></tr>
-            <tr><td data-label="Ситуация">SINR средний</td><td data-label="Выбор">16-QAM или 64-QAM</td><td data-label="Почему">компромисс скорости и надёжности</td></tr>
-            <tr><td data-label="Ситуация">SINR высокий, близко</td><td data-label="Выбор">256-QAM, высокая кодовая скорость</td><td data-label="Почему">можно передавать много бит</td></tr>
-          </tbody>
-        </table>
-
-        <p>В LTE используют QPSK, 16-QAM и 64-QAM; в поздних версиях LTE появился 256-QAM вниз. В 5G NR вниз доступен 256-QAM, вверх — обычно 64-QAM, 256-QAM опционально. Точный набор зависит от возможностей UE и конфигурации.</p>
-
-        <h2 id="ofdm">OFDM: много поднесущих</h2>
-        <p>Представь один широкий канал с очень высокой символьной скоростью. В городе сигнал приходит к приёмнику несколькими путями: прямо, от дома, от машины. Копии опаздывают друг относительно друга — возникает <strong>межсимвольная интерференция (ISI)</strong>. Чем короче символ, тем сильнее его «съедает» эхо.</p>
-        <p><strong>OFDM (Orthogonal Frequency-Division Multiplexing)</strong> решает это так:</p>
-        <ol class="steps">
-          <li><b>Делит широкий канал на много узких поднесущих.</b> Каждая несёт небольшую часть данных.</li>
-          <li><b>Замедляет символ.</b> На одной поднесущей символ длиннее задержек многолучевости.</li>
-          <li><b>Держит ортогональность.</b> При правильном разносе поднесущие не мешают друг другу.</li>
-          <li><b>Выравнивает каждый подканал.</b> На приёме достаточно простого коэффициента-эквалайзера.</li>
-        </ol>
-
-        <p>Условие ортогональности:</p>
-        <pre><code>Δf = 1 / T_u</code></pre>
-        <p>где <code>Δf</code> — разнос поднесущих, <code>T_u</code> — полезная длительность символа. Если разнос меньше или больше, поднесущие «просочатся» друг в друга (ICI).</p>
-
-        <p><strong>Циклический префикс (CP)</strong> — копия конца символа, добавленная в начало. Она принимает на себя хвост предыдущего символа от многолучевости. CP увеличивает длительность символа и съедает часть скорости, но без него OFDM в городе разваливается. В LTE нормальный CP — около 4,7 мкс, расширенный — 16,7 мкс; в 5G длительность зависит от нумерологии.</p>
-
-        <h3>LTE и 5G в цифрах</h3>
-        <table class="responsive">
-          <thead>
-            <tr><th>Параметр</th><th>LTE</th><th>5G NR</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Параметр">Разнос поднесущих</td><td data-label="LTE">15 кГц</td><td data-label="5G">15 · 2^μ кГц, μ = 0…4</td></tr>
-            <tr><td data-label="Параметр">Полоса</td><td data-label="LTE">до 20 МГц</td><td data-label="5G">FR1 до 100 МГц, FR2 до 400 МГц</td></tr>
-            <tr><td data-label="Параметр">Слот</td><td data-label="LTE">0,5 мс (RB)</td><td data-label="5G">1 / 2^μ мс</td></tr>
-            <tr><td data-label="Параметр">PRB</td><td data-label="LTE">12 поднесущих × 0,5 мс</td><td data-label="5G">12 поднесущих × слот</td></tr>
-          </tbody>
-        </table>
-
-        <div class="sim-box" data-sim="numerology-lab"></div>
-
-        <p>Нумерология 5G:</p>
-        <table class="responsive table-gen">
-          <thead>
-            <tr><th>μ</th><th>Разнос</th><th>Слот</th><th>Где используют</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="μ"><strong>0</strong></td><td data-label="Разнос">15 кГц</td><td data-label="Слот">1 мс</td><td data-label="Где">FR1, совместимость с LTE</td></tr>
-            <tr><td data-label="μ"><strong>1</strong></td><td data-label="Разнос">30 кГц</td><td data-label="Слот">0,5 мс</td><td data-label="Где">FR1, типовой 5G</td></tr>
-            <tr><td data-label="μ"><strong>2</strong></td><td data-label="Разнос">60 кГц</td><td data-label="Слот">0,25 мс</td><td data-label="Где">FR1/FR2</td></tr>
-            <tr><td data-label="μ"><strong>3</strong></td><td data-label="Разнос">120 кГц</td><td data-label="Слот">0,125 мс</td><td data-label="Где">FR2</td></tr>
-            <tr><td data-label="μ"><strong>4</strong></td><td data-label="Разнос">240 кГц</td><td data-label="Слот">0,0625 мс</td><td data-label="Где">FR2, широкие полосы</td></tr>
-          </tbody>
-        </table>
-
-        <p>В LTE 20 МГц — это 100 PRB, то есть 1200 поднесущих и примерно 18 МГц занятой полосы; остальное — гард-интервалы и служебные сигналы.</p>
-        <p><strong>Обратная сторона OFDM:</strong> высокий PAPR (пик-фактор), чувствительность к частотной ошибке и расход на CP. В 5G на восходящем канале можно использовать DFT-s-OFDM — вариант с меньшим PAPR, чтобы UE экономил энергию и дальше «дотягивался» до станции.</p>
-
-        <h2 id="mimo">MIMO: несколько антенн</h2>
-        <p><strong>MIMO (Multiple-Input Multiple-Output)</strong> — несколько антенн на передаче и приёме. Это не просто «больше антенн = больше скорость». Есть три разных выигрыша:</p>
-
-        <table class="responsive">
-          <thead>
-            <tr><th>Техника</th><th>Что даёт</th><th>Чем платим</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Техника"><strong>Diversity</strong></td><td data-label="Что даёт">надёжность: одна и та же информация идёт разными путями</td><td data-label="Плата">нужны антенны и обработка</td></tr>
-            <tr><td data-label="Техника"><strong>Spatial multiplexing</strong></td><td data-label="Что даёт">скорость: несколько независимых потоков в одной полосе</td><td data-label="Плата">нужен хороший канал и высокий SNR</td></tr>
-            <tr><td data-label="Техника"><strong>Beamforming</strong></td><td data-label="Что даёт">дальность и качество: энергия фокусируется на UE</td><td data-label="Плата">нужны антенны и управление лучом</td></tr>
-          </tbody>
-        </table>
-
-        <p>В MIMO появляется <strong>rank</strong> — число независимых пространственных слоёв. Для 2×2 максимум два слоя, но реально rank 2 получается не всегда: нужен достаточно богатый многолучёвостью канал и хороший SNR. Поэтому 2×2 MIMO не гарантирует двукратную скорость.</p>
-        <p>В 5G используют <strong>massive MIMO</strong>: десятки антенн на станции, узкие лучи, управление лучом. В логах появляются <code>rank</code>, <code>layers</code>, <code>PMI</code>, <code>RI</code>, <code>CQI</code> — это всё про то, сколько потоков и какой канал увидела станция.</p>
-
-        <h2 id="noise">Шум, SINR и замирания</h2>
-        <p>На приёмник действуют:</p>
-        <ul>
-          <li><strong>тепловой шум</strong> — случайные колебания электронов;</li>
-          <li><strong>помехи</strong> — соседние соты, другие пользователи;</li>
-          <li><strong>замирания</strong> — сигнал то усиливается, то проваливается.</li>
-        </ul>
-
-        <p><strong>SNR</strong> — отношение сигнала к шуму. <strong>SINR</strong> — сигнал к шуму плюс помехи; в сотовой сети именно SINR ближе к реальности.</p>
-        <p>Теоретический предел скорости:</p>
-        <pre><code>C = B · log₂(1 + SINR)</code></pre>
-        <p>Ёмкость растёт с полосой линейно, а с SINR — логарифмически. Поэтому удвоить полосу проще, чем бесконечно поднимать мощность.</p>
-
-        <div class="sim-box" data-sim="shannon-lab"></div>
-
-        <table class="responsive">
-          <thead>
-            <tr><th>Что происходит</th><th>Как проявляется</th><th>Что делает RAN</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Явление"><strong>Path loss</strong></td><td data-label="Проявление">сигнал слабеет с расстоянием</td><td data-label="Реакция">повышает мощность, меняет луч, готовит handover</td></tr>
-            <tr><td data-label="Явление"><strong>Shadowing</strong></td><td data-label="Проявление">здание «закрыло» соту</td><td data-label="Реакция">выбирает другую соту или луч</td></tr>
-            <tr><td data-label="Явление"><strong>Multipath fading</strong></td><td data-label="Проявление">быстрые провалы при движении</td><td data-label="Реакция">MIMO, HARQ, адаптация MCS</td></tr>
-            <tr><td data-label="Явление"><strong>Interference</strong></td><td data-label="Проявление">соседняя сота даёт помеху</td><td data-label="Реакция">меняет частоту, луч, мощность</td></tr>
-          </tbody>
-        </table>
-
-        <p><strong>Link adaptation.</strong> Станция измеряет качество канала (CQI/SINR) и выбирает MCS. Упал SINR — MCS снижается, модуляция становится грубее, но связь не рвётся. Вырос SINR — можно вернуть 256-QAM и высокую скорость.</p>
-        <div class="callout warn">
-          <p class="label">Не путать</p>
-          <p><code>RSRP</code> — это мощность принятого опорного сигнала, а <code>SINR</code> — качество. Высокий RSRP при плохом SINR не даёт скорости: ты можешь быть близко к станции, но тонуть в помехах.</p>
-        </div>
-
-        <h2 id="ran">Как это видно в RAN</h2>
-        <p>Вот цепочка, которую описывают эти термины:</p>
-        <div class="flow" role="img" aria-label="Цепочка передачи: биты проходят кодирование, модуляцию QAM, OFDM, антенну и радиоканал, затем приём">
-          <div class="node"><b>Биты</b><span>0 и 1</span></div>
-          <div class="link"><span>код</span></div>
-          <div class="node"><b>Модуляция</b><span>QAM</span></div>
-          <div class="link"><span>символы</span></div>
-          <div class="node"><b>OFDM</b><span>поднесущие</span></div>
-          <div class="link"><span>радио</span></div>
-          <div class="node"><b>Антенна</b><span>TX / RX</span></div>
-          <div class="link"><span>канал</span></div>
-          <div class="node"><b>Приём</b><span>шум · эхо</span></div>
-        </div>
-
-        <div class="sim-box" data-sim="ran-log-lab"></div>
-
-        <table class="responsive">
-          <thead>
-            <tr><th>Метрика в логе</th><th>Что означает</th><th>На что смотреть</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Метрика"><code>bandwidth</code></td><td data-label="Смысл">ширина канала</td><td data-label="Взгляд">сколько полосы реально выделено</td></tr>
-            <tr><td data-label="Метрика"><code>PRB</code></td><td data-label="Смысл">число ресурсных блоков</td><td data-label="Взгляд">сколько частотных плиток дали пользователю</td></tr>
-            <tr><td data-label="Метрика"><code>SCS</code></td><td data-label="Смысл">разнос поднесущих</td><td data-label="Взгляд">какая нумерология: 15/30/60 кГц</td></tr>
-            <tr><td data-label="Метрика"><code>MCS</code></td><td data-label="Смысл">модуляция + код</td><td data-label="Взгляд">насколько агрессивно станция передаёт</td></tr>
-            <tr><td data-label="Метрика"><code>rank</code> / <code>layers</code></td><td data-label="Смысл">число MIMO-слоёв</td><td data-label="Взгляд">сколько независимых потоков идёт</td></tr>
-            <tr><td data-label="Метрика"><code>RSRP</code></td><td data-label="Смысл">мощность опорного сигнала</td><td data-label="Взгляд">насколько громко слышно станцию</td></tr>
-            <tr><td data-label="Метрика"><code>SINR</code></td><td data-label="Смысл">сигнал / (шум + помехи)</td><td data-label="Взгляд">насколько чистый канал</td></tr>
-            <tr><td data-label="Метрика"><code>BLER</code></td><td data-label="Смысл">доля ошибочных блоков</td><td data-label="Взгляд">как часто срабатывает HARQ</td></tr>
-          </tbody>
-        </table>
-
-        <p><strong>Сценарий.</strong> В логе было <code>SINR 20 дБ, MCS 27, rank 2</code>. Потом стало <code>SINR 2 дБ, MCS 9, rank 1</code>. Это не «сломался 5G»: ухудшился канал, станция перешла на более устойчивую модуляцию и один слой. Если SINR восстановится, MCS и rank вернутся.</p>
-
-        <h2 id="terms">Термины</h2>
-        <table class="responsive">
-          <thead>
-            <tr><th>Термин</th><th>Оригинал</th><th>Смысл</th></tr>
-          </thead>
-          <tbody>
-            <tr><td data-label="Термин"><strong>Сигнал</strong></td><td data-label="Оригинал">signal</td><td data-label="Смысл">изменение величины во времени</td></tr>
-            <tr><td data-label="Термин"><strong>Спектр</strong></td><td data-label="Оригинал">spectrum</td><td data-label="Смысл">разложение сигнала по частотам</td></tr>
-            <tr><td data-label="Термин"><strong>Полоса</strong></td><td data-label="Оригинал">bandwidth</td><td data-label="Смысл">диапазон частот канала</td></tr>
-            <tr><td data-label="Термин"><strong>Несущая</strong></td><td data-label="Оригинал">carrier</td><td data-label="Смысл">центральная частота модуляции</td></tr>
-            <tr><td data-label="Термин"><strong>Модуляция</strong></td><td data-label="Оригинал">modulation</td><td data-label="Смысл">перенос бит на несущую</td></tr>
-            <tr><td data-label="Термин"><strong>Созвездие</strong></td><td data-label="Оригинал">constellation</td><td data-label="Смысл">точки-состояния QAM</td></tr>
-            <tr><td data-label="Термин"><strong>OFDM</strong></td><td data-label="Оригинал">Orthogonal Frequency-Division Multiplexing</td><td data-label="Смысл">много ортогональных поднесущих</td></tr>
-            <tr><td data-label="Термин"><strong>Поднесущая</strong></td><td data-label="Оригинал">subcarrier</td><td data-label="Смысл">узкий частотный канал внутри OFDM</td></tr>
-            <tr><td data-label="Термин"><strong>CP</strong></td><td data-label="Оригинал">cyclic prefix</td><td data-label="Смысл">защитная копия конца символа</td></tr>
-            <tr><td data-label="Термин"><strong>MIMO</strong></td><td data-label="Оригинал">Multiple-Input Multiple-Output</td><td data-label="Смысл">несколько антенн на TX и RX</td></tr>
-            <tr><td data-label="Термин"><strong>SNR / SINR</strong></td><td data-label="Оригинал">signal-to-noise / signal-to-interference-plus-noise ratio</td><td data-label="Смысл">качество канала</td></tr>
-            <tr><td data-label="Термин"><strong>Замирания</strong></td><td data-label="Оригинал">fading</td><td data-label="Смысл">случайные провалы сигнала</td></tr>
-            <tr><td data-label="Термин"><strong>MCS</strong></td><td data-label="Оригинал">modulation and coding scheme</td><td data-label="Смысл">модуляция + скорость кода</td></tr>
-            <tr><td data-label="Термин"><strong>PRB</strong></td><td data-label="Оригинал">physical resource block</td><td data-label="Смысл">плитка частоты и времени</td></tr>
-          </tbody>
-        </table>
-
-        <h2 id="quiz">Интерактивный мини-квиз</h2>
-        <div class="lesson-quiz-slot" data-lesson-quiz="lesson-02"></div>
-
-        <h2 id="summary">Итог</h2>
-        <ul>
-          <li>Сигнал можно смотреть во времени и в частотной области; полоса — это ресурс.</li>
-          <li>Модуляция превращает биты в символы; QAM даёт больше бит, но требует лучшего SNR.</li>
-          <li>OFDM борется с многолучевостью за счёт многих медленных поднесущих и CP.</li>
-          <li>MIMO добавляет надёжность, скорость или дальность — но не бесплатно.</li>
-          <li><code>SINR</code>, <code>MCS</code> и <code>rank</code> в логах — одна история: канал, адаптация и компромисс.</li>
-          <li>Дальше эти понятия понадобятся в srsRAN 4G, OCUDU и QuaDRiGa.</li>
-        </ul>
-
-        <div class="callout warn">
-          <p class="label">Источники</p>
-          <p>3GPP TS 36.211 (LTE, physical channels and modulation), 3GPP TS 38.211 (NR, physical channels and modulation), <a href="https://docs.srsran.com/" target="_blank" rel="noopener">srsRAN Project documentation</a>, <a href="https://open5gs.org/open5gs/docs/" target="_blank" rel="noopener">Open5GS documentation</a>. Базовые определения сигналов, спектра и модуляции — стандартный курс цифровой связи (например, Proakis, «Digital Communications»); конкретные страницы уточняются. Точные значения CP, полос и MCS зависят от конфигурации и релиза.</p>
-        </div>
-      `,
-      openQuestions: [
-        {
-          id: "l2-open-1",
-          q: "Сигнал имеет частоту 100 МГц. Чему равен период? Одно число.",
-          hint: "Используй T = 1 / f и переведи МГц в герцы.",
-          answer: "T = 1 / f = 1 / (100·10⁶) = 10⁻⁸ с = 10 нс."
-        },
-        {
-          id: "l2-open-2",
-          q: "Почему 256-QAM требует лучшего SNR, чем QPSK? Объясни через созвездие.",
-          hint: "Сравни расстояние между соседними точками.",
-          answer: "У 256-QAM 256 точек, они стоят плотнее; расстояние между соседними точками меньше. Шум быстро «сдвигает» точку в чужую — нужен более высокий SNR."
-        },
-        {
-          id: "l2-open-3",
-          q: "Зачем OFDM делит широкий канал на много поднесущих? Назови две причины.",
-          hint: "Одна причина — длина символа, вторая — сложность приёма.",
-          answer: "Во-первых, символ на каждой поднесущей длиннее, поэтому многолучевость не съедает его так сильно. Во-вторых, каждый подканал можно выровнять простым эквалайзером. Ортогональность не даёт поднесущим мешать друг другу."
-        },
-        {
-          id: "l2-open-4",
-          q: "Что делает циклический префикс и чем за него платят?",
-          hint: "Это копия конца символа в начале.",
-          answer: "CP — копия конца символа в начале. Он принимает на себя задержанные копии от многолучевости и сохраняет ортогональность. Плата — дополнительная длительность, то есть потеря скорости."
-        },
-        {
-          id: "l2-open-5",
-          q: "2×2 MIMO всегда удваивает скорость? Почему да или нет?",
-          hint: "Вспомни rank и качество канала.",
-          answer: "Нет. Нужен канал с достаточным rank (два независимых пути), хороший SNR и корректная обработка. Иначе второй слой не отделится, и выигрыша не будет."
-        },
-        {
-          id: "l2-open-6",
-          q: "В логе SINR упал, MCS снизился. Это обрыв связи? Что произошло?",
-          hint: "Станция подстраивается под канал.",
-          answer: "Нет, это link adaptation: станция увидела ухудшение канала и выбрала более устойчивую модуляцию/кодирование. Связь может продолжать работать, просто медленнее."
-        },
-        {
-          id: "l2-open-7",
-          q: "Станция работает на 3,5 ГГц. Какая примерно длина волны? Проверь формулу.",
-          hint: "c ≈ 3·10⁸ м/с.",
-          answer: "λ = c / f = 3·10⁸ / 3,5·10⁹ ≈ 0,086 м ≈ 8,6 см."
-        }
-      ],
-      prevLesson: { id: "lesson-01", label: "← Занятие 01 «Карта сети 2G–5G»" }
-    }
+  /* ========================================================================
+     КАРТА ЗНАНИЙ (из coach/карта_знаний.md)
+     ======================================================================== */
+  knowledgeGraph: {
+    nodes: [
+      { id: "net-006", label: "Эволюция 2G–5G", domain: "Сети связи", lesson: "lesson-01", desc: "Базовый каркас UE → RAN → Core → внешний мир и смена поколений.", links: ["rad-003", "net-001", "net-002", "net-003", "net-005", "rad-001", "rad-002"] },
+      { id: "rad-003", label: "Сигналы и процессы", domain: "Радио и сигналы", lesson: "lesson-02", desc: "Фундамент радио: спектр, QAM, OFDM, MIMO, шум, SINR и Link Adaptation.", links: ["net-001", "net-003", "rad-001"] },
+      { id: "net-001", label: "srsRAN 4G", domain: "Сети связи", lesson: "lesson-04", desc: "Открытый 4G-стек (srsUE, srsENB, srsEPC). Лицензия AGPL-3.0.", links: ["net-002", "net-003", "rad-003"] },
+      { id: "net-002", label: "Open5GS (EPC / 5GC)", domain: "Сети связи", lesson: "lesson-03", desc: "Открытое ядро на C (Rel-19): EPC для 4G и 5GC для 5G SA.", links: ["net-001", "net-003", "net-004"] },
+      { id: "net-004", label: "IMS и VoLTE", domain: "Сети связи", lesson: "lesson-05", desc: "Голосовая подсистема поверх пакетного ядра (SIP, P/I/S-CSCF, IMS4G).", links: ["net-002", "net-001"] },
+      { id: "net-003", label: "OCUDU (5G CU/DU)", domain: "Сети связи", lesson: "lesson-06", desc: "Преемник srsRAN Project под Linux Foundation. 5G CU/DU, BSD 3-Clause.", links: ["net-002", "net-001", "rad-003", "rad-002"] },
+      { id: "rad-001", label: "QuaDRiGa", domain: "Радио и сигналы", lesson: "lesson-07", desc: "Генератор радиоканалов Fraunhofer HHI (v2.8.1, non-commercial).", links: ["rad-003", "rad-002", "net-001"] },
+      { id: "rad-002", label: "5G NTN", domain: "Радио и сигналы", lesson: "lesson-07", desc: "Неземные сети 5G (LEO/MEO/GEO): задержка RTT, доплер, feeder link.", links: ["net-006", "rad-001", "net-003"] },
+      { id: "net-005", label: "WiMAX (802.16)", domain: "Сети связи", lesson: "lesson-07", desc: "Историческая альтернатива LTE на базе OFDMA.", links: ["net-006", "rad-003"] }
+    ],
+    edges: [
+      { a: "rad-003", b: "net-001", type: "фундамент", note: "сигналы, QAM, OFDM для 4G RAN" },
+      { a: "rad-003", b: "net-003", type: "фундамент", note: "OFDM/MIMO/нумерология для 5G NR" },
+      { a: "net-001", b: "net-002", type: "стенд 4G", note: "srsENB ↔ Open5GS EPC (S1-MME / S1-U)" },
+      { a: "net-003", b: "net-002", type: "стенд 5G SA", note: "OCUDU gNB ↔ Open5GS 5GC (N2 / N3)" },
+      { a: "net-002", b: "net-004", type: "механизм", note: "IMS/VoLTE работает поверх пакетного ядра" },
+      { a: "net-001", b: "net-003", type: "поколения", note: "4G-стек vs 5G CU/DU (OCUDU — преемник srsRAN Project)" },
+      { a: "rad-003", b: "rad-001", type: "механизм", note: "канальная модель опирается на физику сигналов" },
+      { a: "rad-001", b: "rad-002", type: "метод", note: "моделирование спутникового канала NTN" },
+      { a: "net-006", b: "net-005", type: "история", note: "WiMAX как альтернативная ветка до победы LTE" }
+    ]
   },
 
   /* ========================================================================
-     ИНТЕРАКТИВНЫЕ ТЕСТЫ (MCQ + Расчёты + Диагностика логов)
+     ЛИЦЕНЗИИ ИНСТРУМЕНТОВ (из знания / источники.md)
      ======================================================================== */
-  quizzes: {
-    "lesson-01": {
-      id: "lesson-01",
-      title: "Тест · Занятие 01: Карта сети 2G–5G",
-      desc: "Проверка понимания каркаса мобильной сети, плоскостей C/U-plane, поколений 2G–5G и роли srsRAN / Open5GS / OCUDU / IMS.",
-      questions: [
-        {
-          id: "q1-1",
-          type: "mcq",
-          q: "Какой правильный порядок звеньев в каркасе любой мобильной сети?",
-          options: [
-            "UE → Core → RAN → Внешний мир",
-            "UE → RAN → Core → Внешний мир",
-            "UE → IMS → RAN → Core",
-            "RAN → UE → Core → PSTN"
-          ],
-          correct: 1,
-          explanation: "Каркас неизменен для 2G–5G: устройство (UE) по радио подключается к радиосети (RAN), далее по транспорту к ядру (Core), а ядро выпускает трафик во внешний мир (интернет/PSTN)."
-        },
-        {
-          id: "q1-2",
-          type: "mcq",
-          q: "За что отвечает RAN, а за что Core?",
-          options: [
-            "RAN аутентифицирует SIM, а Core управляет радиоресурсами",
-            "RAN и Core выполняют одинаковые функции, но на разных частотах",
-            "RAN — это радиодоступ и радиоресурсы, а Core — SIM-аутентификация, сессии, мобильность и выход наружу",
-            "RAN отвечает только за голос, а Core — только за интернет"
-          ],
-          correct: 2,
-          explanation: "RAN — «вахта и лифт» (радиоучасток и базовая станция), Core — «администрация» (проверка пропуска/SIM, сессии и соединение с внешними сетями)."
-        },
-        {
-          id: "q1-3",
-          type: "mcq",
-          q: "Ты открываешь сайт в браузере, и в этот момент едешь на машине и переключаешься на другую соту. Какие плоскости задействованы?",
-          options: [
-            "И сайт, и переключение идут по User plane",
-            "Сайт (DNS/HTTP) идёт по User plane, а решение о переключении (handover) — по Control plane",
-            "DNS идёт по Control plane, а HTTP и handover — по User plane",
-            "Всё идёт по Control plane, пока не завершится handover"
-          ],
-          correct: 1,
-          explanation: "User plane («багаж») переносит сам пользовательский трафик (DNS, HTTP, видео), а Control plane («паспортный контроль») ведёт сигнализацию и управляет переключением между сотами."
-        },
-        {
-          id: "q1-4",
-          type: "mcq",
-          q: "Как называются базовая станция и ядро в 4G LTE и в 5G SA соответственно?",
-          options: [
-            "4G: NodeB + EPC · 5G: eNB + 5GC",
-            "4G: BTS + CS/PS · 5G: gNB + EPC",
-            "4G: eNB + EPC · 5G: gNB + 5GC",
-            "4G: eNB + SBA · 5G: RNC + 5GC"
-          ],
-          correct: 2,
-          explanation: "В 4G: радио — eNB (evolved NodeB), ядро — EPC (all-IP). В 5G: радио — gNB (часто разделённый на CU/DU), ядро — 5GC (Service-Based Architecture)."
-        },
-        {
-          id: "q1-5",
-          type: "mcq",
-          q: "Чем отличается 5G NSA от 5G SA?",
-          options: [
-            "NSA работает только со спутниками, а SA — на земле",
-            "NSA использует 5G-радио с опорой на 4G-ядро (EPC), а SA имеет собственное 5G-ядро (5GC)",
-            "NSA поддерживает только голос, а SA — только данные",
-            "NSA — это старое название LTE, а SA — полноценный 4G"
-          ],
-          correct: 1,
-          explanation: "Non-Standalone (NSA) опирается на 4G-якорь и EPC (голос обычно идёт через VoLTE). Standalone (SA) использует полноценное ядро 5GC (SBA) и голос VoNR."
-        },
-        {
-          id: "q1-6",
-          type: "mcq",
-          q: "Как правильно связать srsRAN 4G и Open5GS на учебном стенде?",
-          options: [
-            "Сравнить их и выбрать что-то одно, потому что они дублируют друг друга",
-            "Использовать Open5GS как ядро (EPC), а из srsRAN 4G взять srsENB (RAN) и srsUE; встроенный srsEPC при этом не нужен",
-            "Использовать Open5GS как радиосеть, а srsRAN 4G как ядро",
-            "Соединить srsUE напрямую с PGW, минуя srsENB и MME"
-          ],
-          correct: 1,
-          explanation: "RAN ≠ Core. Open5GS выступает ядром (EPC), а srsRAN 4G даёт базовую станцию srsENB и клиент srsUE. srsENB подключается к MME (S1-MME) и SGW (S1-U)."
-        },
-        {
-          id: "q1-7",
-          type: "mcq",
-          q: "Что такое IMS в архитектуре мобильной сети?",
-          options: [
-            "Отдельное обязательное звено между UE и RAN",
-            "Замена ядра 5GC для работы интернета",
-            "Голосовая надстройка над пакетной сетью (VoLTE / VoNR), а не отдельное базовое звено каркаса",
-            "Модель расчёта радиоканала в помещениях"
-          ],
-          correct: 2,
-          explanation: "В 4G и 5G нет отдельного CS-канала для голоса — голос передаётся пакетами через надстройку IMS (в лаборатории — IMS4G)."
-        },
-        {
-          id: "q1-8",
-          type: "mcq",
-          q: "Почему утверждение «в 2G не было интернета» считается упрощением?",
-          options: [
-            "В 2G уже работал полноценный LTE",
-            "В 2G были технологии пакетной передачи данных GPRS и EDGE (WAP, почта, медленный веб)",
-            "В 2G интернет работал через WiMAX",
-            "В 2G данные передавались со скоростью 100 Мбит/с"
-          ],
-          correct: 1,
-          explanation: "Ядро 2G включало CS + PS (GPRS/EDGE). Не было привычного быстрого мобильного интернета, но пакетная передача данных существовала."
-        },
-        {
-          id: "q1-9",
-          type: "mcq",
-          q: "Как называется пользовательская сессия трафика, которая создаётся на шаге 3 пути пакета?",
-          options: [
-            "В 4G — bearer, в 5G — PDU session",
-            "В 4G — PDU session, в 5G — CS-канал",
-            "В обоих поколениях — только SMS-туннель",
-            "В 4G — handover, в 5G — slicing"
-          ],
-          correct: 0,
-          explanation: "После установления радиосоединения и аутентификации SIM создаётся сессия: bearer в 4G EPC или PDU session в 5G 5GC."
-        },
-        {
-          id: "q1-10",
-          type: "mcq",
-          q: "Какое утверждение верно для инструментов курса OCUDU и QuaDRiGa?",
-          options: [
-            "Оба инструмента — это открытые ядра Core Network",
-            "OCUDU — 5G RAN (CU/DU, преемник srsRAN Project), а QuaDRiGa — модель радиоканала",
-            "OCUDU — голосовая надстройка IMS, а QuaDRiGa — базовые станции 2G",
-            "Оба инструмента используются только для 2G GSM"
-          ],
-          correct: 1,
-          explanation: "OCUDU сидит в слое RAN (5G CU/DU), а QuaDRiGa — на физическом уровне радиоканала (моделирование распространения волн)."
-        }
-      ]
-    },
+  licenses: [
+    { tool: "srsRAN 4G", topic: "net-001", license: "AGPL-3.0", verdict: "OK с условиями", verdictCls: "warn", note: "Внутренняя учёба без распространения — ок. Сетевой доступ к модификациям требует раскрытия кода. Не смешивать с BSD-кодом OCUDU.", url: "https://github.com/srsran/srsRAN_4G" },
+    { tool: "srsRAN Project", topic: "net-003", license: "AGPL-3.0 (архив)", verdict: "Архив → OCUDU", verdictCls: "err", note: "Архивирован с июня 2026; разработка перешла в OCUDU с декабря 2025.", url: "https://github.com/srsran/srsRAN_Project" },
+    { tool: "Open5GS", topic: "net-002", license: "AGPL-3.0 / NewPlane", verdict: "OK с условиями", verdictCls: "warn", note: "Для учёбы AGPL-3.0; для закрытого коммерческого продукта доступна коммерческая лицензия NewPlane.", url: "https://github.com/open5gs/open5gs" },
+    { tool: "OCUDU", topic: "net-003", license: "BSD 3-Clause Open MPI", verdict: "OK (permissive)", verdictCls: "ok", note: "Linux Foundation, дружелюбна к коммерции. Сохранять copyright; патентной лицензии нет (3GPP SEP проверять отдельно).", url: "https://github.com/ocudu/ocudu" },
+    { tool: "IMS4G / VoLTE", topic: "net-004", license: "Зависит от стека", verdict: "Уточнить", verdictCls: "warn", note: "Типовой стек: Open5GS (AGPL-3.0) + Kamailio IMS (GPLv2) + FHoSS/HSS.", url: "https://open5gs.org/open5gs/docs/tutorial/02-VoLTE-setup/" },
+    { tool: "QuaDRiGa", topic: "rad-001", license: "Fraunhofer non-commercial", verdict: "Только наука/учёба", verdictCls: "warn", note: "v2.8.1. Разрешена наука, образование и стандартизация. Коммерческий продукт/услуга — только по отдельному договору.", url: "https://quadriga-channel-model.de/" },
+    { tool: "5G NTN стеки", topic: "rad-002", license: "CSSL v1.0 / AGPL / BSD", verdict: "Зависит от стека", verdictCls: "warn", note: "OpenAirInterface — CSSL v1.0 (исследования, коммерция FRAND); MATLAB 5G Toolbox — коммерческая.", url: "https://github.com/openairinterface/openairinterface5g" },
+    { tool: "WiMAX (802.16)", topic: "net-005", license: "Стандарт IEEE / GPLv2", verdict: "Уточнить", verdictCls: "warn", note: "Сам стандарт IEEE 802.16 платный; открытый симулятор ns-3 WiMAX — GPLv2.", url: "https://github.com/nsnam/ns-3-dev-git" }
+  ],
 
-    "lesson-02": {
-      id: "lesson-02",
-      title: "Тест · Занятие 02: Сигналы и процессы",
-      desc: "Частота, длина волны, PRB, QAM-созвездия, OFDM, циклический префикс, нумерология 5G, MIMO и формула Шеннона.",
-      questions: [
-        {
-          id: "q2-1",
-          type: "numeric",
-          q: "Сигнал имеет частоту f = 100 МГц. Чему равен период T в наносекундах (нс)? Введи одно число.",
-          placeholder: "Введи число…",
-          unit: "нс",
-          answer: 10,
-          tolerance: 0.05,
-          explanation: "T = 1 / f = 1 / (100 · 10⁶ Гц) = 10⁻⁸ с = 10 нс."
-        },
-        {
-          id: "q2-2",
-          type: "numeric",
-          q: "Базовая станция 5G работает на частоте 3,5 ГГц. Чему примерно равна длина волны λ в сантиметрах (см)? (c ≈ 3·10⁸ м/с, округли до десятых)",
-          placeholder: "Введи число…",
-          unit: "см",
-          answer: 8.6,
-          tolerance: 0.15,
-          explanation: "λ = c / f = 3·10⁸ / (3,5·10⁹) ≈ 0,0857 м ≈ 8,6 см."
-        },
-        {
-          id: "q2-3",
-          type: "mcq",
-          q: "Какой диапазон лучше проходит сквозь бетонные стены и дальше «бьёт», но даёт меньше свободной полосы?",
-          options: [
-            "28 ГГц (mmWave, λ ≈ 1,1 см)",
-            "3,5 ГГц (C-band, λ ≈ 8,6 см)",
-            "700 МГц (низкий диапазон, λ ≈ 43 см)",
-            "Все частоты проходят стены одинаково"
-          ],
-          correct: 2,
-          explanation: "Чем ниже частота (длиннее волна), тем лучше радиоволна огибает препятствия и проникает через стены, но тем крупнее антенны и уже доступная полоса."
-        },
-        {
-          id: "q2-4",
-          type: "mcq",
-          q: "Сколько бит несёт один символ в 64-QAM и сколько «сырых» Мбит/с получится при символьной скорости 20 млн символов/с?",
-          options: [
-            "4 бита/символ → 80 Мбит/с",
-            "6 бит/символ → 120 Мбит/с",
-            "8 бит/символ → 160 Мбит/с",
-            "64 бита/символ → 1280 Мбит/с"
-          ],
-          correct: 1,
-          explanation: "log₂(64) = 6 бит на символ. По формуле R_b = R_s · log₂(M) получаем 20 · 6 = 120 Мбит/с сырых бит (до учёта кодирования и служебных данных)."
-        },
-        {
-          id: "q2-5",
-          type: "mcq",
-          q: "Почему станция не использует 256-QAM постоянно для всех абонентов?",
-          options: [
-            "256-QAM запрещён в 5G NR",
-            "Точки в созвездии 256-QAM расположены очень плотно — при низком SINR шум «смазывает» их в соседние состояния, и приёмник не может декодировать данные",
-            "256-QAM работает только на частоте 700 МГц",
-            "256-QAM тратит слишком много PRB"
-          ],
-          correct: 1,
-          explanation: "Главный компромисс: выше порядок QAM → больше бит на символ, но меньше расстояние между точками созвездия → выше требования к SINR."
-        },
-        {
-          id: "q2-6",
-          type: "mcq",
-          q: "Что такое PRB (Physical Resource Block) в LTE и 5G?",
-          options: [
-            "Показатель мощности сигнала в дБм",
-            "Минимальная «плитка» частоты и времени (12 поднесущих по частоте), которую планировщик выделяет пользователю",
-            "Максимальная скорость интернета в Мбит/с",
-            "Защитная копия конца OFDM-символа"
-          ],
-          correct: 1,
-          explanation: "PRB — это 12 поднесущих по частоте (в LTE: 12 × 15 кГц = 180 кГц и 0,5 мс по времени). В логе PRB показывает объём выделенного ресурса, а не саму скорость."
-        },
-        {
-          id: "q2-7",
-          type: "mcq",
-          q: "Как именно OFDM борется с многолучевостью и межсимвольной интерференцией (ISI)?",
-          options: [
-            "Уменьшает длительность символа до 1 нс",
-            "Делит широкий канал на множество узких ортогональных поднесущих, делая символ длиннее задержек эха, и добавляет циклический префикс (CP)",
-            "Отключает все антенны, кроме одной",
-            "Переводит передачу в аналоговый режим FM"
-          ],
-          correct: 1,
-          explanation: "Узкие поднесущие замедляют символ (он становится длиннее эха многолучевости), CP поглощает хвост предыдущего символа, а условие Δf = 1/T_u сохраняет ортогональность."
-        },
-        {
-          id: "q2-8",
-          type: "mcq",
-          q: "Чем мы платим за добавление циклического префикса (CP) в OFDM?",
-          options: [
-            "Потерей ортогональности поднесущих",
-            "Увеличением длительности символа, то есть частью полезной скорости передачи",
-            "Невозможностью использовать QAM",
-            "Снижением мощности антенны вдвое"
-          ],
-          correct: 1,
-          explanation: "CP — это копия конца символа в начале. Он тратит эфирное время на защиту от многолучевости, слегка снижая скорость, но без него OFDM в городе разваливается."
-        },
-        {
-          id: "q2-9",
-          type: "mcq",
-          q: "В 5G NR выбрана типовая нумерология μ = 1 (FR1). Чему равны разнос поднесущих (SCS) и длительность слота?",
-          options: [
-            "SCS = 15 кГц, слот = 1 мс",
-            "SCS = 30 кГц, слот = 0,5 мс",
-            "SCS = 60 кГц, слот = 0,25 мс",
-            "SCS = 120 кГц, слот = 0,125 мс"
-          ],
-          correct: 1,
-          explanation: "SCS = 15 · 2^μ кГц = 15 · 2 = 30 кГц; длительность слота = 1 / 2^μ мс = 0,5 мс."
-        },
-        {
-          id: "q2-10",
-          type: "mcq",
-          q: "Зачем в 5G на восходящем канале (uplink) иногда используют DFT-s-OFDM вместо обычного OFDM?",
-          options: [
-            "Чтобы увеличить число поднесущих до миллиона",
-            "Чтобы снизить пик-фактор (PAPR), экономить батарею UE и увеличить дальность до базовой станции",
-            "Потому что обычный OFDM не работает на приём на базовой станции",
-            "Чтобы убрать необходимость в антеннах"
-          ],
-          correct: 1,
-          explanation: "У классического OFDM высокий PAPR, что нагружает усилитель телефона. DFT-s-OFDM снижает PAPR, помогая UE экономить энергию и дальше «дотягиваться» до БС."
-        },
-        {
-          id: "q2-11",
-          type: "mcq",
-          q: "Всегда ли система 2×2 MIMO удваивает скорость передачи?",
-          options: [
-            "Да, две антенны всегда строго умножают скорость на 2",
-            "Нет: для rank 2 нужен канал с достаточной многолучевостью (два независимых пути) и хороший SNR",
-            "Да, но только при использовании QPSK",
-            "Нет, 2×2 MIMO вообще не увеличивает скорость, а только дальность"
-          ],
-          correct: 1,
-          explanation: "Spatial multiplexing даёт выигрыш в скорости только при хорошем SNR и достаточном rank (независимых путях). В плохих условиях система падает на rank 1 или diversity."
-        },
-        {
-          id: "q2-12",
-          type: "mcq",
-          q: "Согласно формуле Шеннона C = B · log₂(1 + SINR), что эффективнее для резкого роста пропускной способности?",
-          options: [
-            "Увеличивать полосу B (рост линейный), чем бесконечно поднимать мощность передатчика (рост от SINR логарифмический)",
-            "Увеличивать мощность передатчика, потому что от SINR скорость растёт квадратично",
-            "Сужать полосу B, чтобы уменьшить число PRB",
-            "Полоса B вообще не влияет на предел Шеннона"
-          ],
-          correct: 0,
-          explanation: "Удвоение полосы B напрямую удваивает предел C, тогда как рост SINR даёт всё меньший прирост из-за логарифма."
-        }
-      ]
-    },
+  /* ========================================================================
+     ЛАБОРАТОРНЫЙ ЧЕК-ЛИСТ И ШПАРГАЛКА КОМАНД (P1 из идеи.md)
+     ======================================================================== */
+  labChecklist: [
+    { id: "chk-os", cat: "Среда", text: "Проверена ОС (Linux / Ubuntu LTS / WSL2), свободные RAM и CPU-ядра для реального времени." },
+    { id: "chk-sdr", cat: "Железо / SDR", text: "Подключён SDR (USRP / BladeRF) и антенны — или включён режим ZMQ (виртуальный RF без железа)." },
+    { id: "chk-ports", cat: "Сеть и порты", text: "Свободны порты S1-MME (SCTP 36412), GTP-U (UDP 2152), N2 (SCTP 38412) и WebUI Open5GS (TCP 9999)." },
+    { id: "chk-tun", cat: "Интерфейсы", text: "Поднят TUN-интерфейс ogstun (10.45.0.1/16) и настроен IP forwarding + NAT (iptables) для выхода в интернет." },
+    { id: "chk-sim", cat: "Абонент", text: "В Open5GS WebUI / MongoDB заведён абонент: IMSI, Ki, OPc и APN (internet) совпадают с конфигом srsUE / SIM." },
+    { id: "chk-core", cat: "Запуск ядра", text: "Запущены сервисы Open5GS (MME, HSS, SGW-C/U, PGW/SMF, UPF) — нет конфликта со встроенным srsepc!" },
+    { id: "chk-ran", cat: "Запуск RAN", text: "Запущен srsENB / OCUDU gNB; в логе видно S1 Setup Response / NG Setup Response (RAN подключился к ядру)." },
+    { id: "chk-ue", cat: "Проверка успеха", text: "UE зарегистрировался (Attach / Registration Complete), получил IP 10.45.0.x и проходит ping через ogstun." }
+  ],
 
-    "cases": {
-      id: "cases",
-      title: "Кейсы · Диагностика логов RAN и стенда",
-      desc: "Практические инженерные задачи: читай реальные метрики из логов srsRAN / OCUDU / Open5GS и определяй, что происходит в сети.",
-      questions: [
-        {
-          id: "qc-1",
-          type: "mcq",
-          q: "Лог gNB: раньше было `SINR 20 дБ, MCS 27, rank 2`, а через 3 секунды стало `SINR 2 дБ, MCS 9, rank 1`. Что произошло?",
-          options: [
-            "Сломался 5G-модем или упало ядро Open5GS",
-            "Сработала нормальная адаптация канала (link adaptation): из-за ухудшения SINR станция снизила MCS и перешла на 1 MIMO-слой, чтобы не разорвать связь",
-            "Кончился баланс на SIM-карте",
-            "Устройство переключилось в 2G GSM"
-          ],
-          correct: 1,
-          explanation: "Это классическая работа link adaptation: при падении SINR станция жертвует скоростью (ниже MCS, 1 слой), чтобы удержать BLER под контролем и сохранить соединение."
-        },
-        {
-          id: "qc-2",
-          type: "mcq",
-          q: "На стенде телефон лежит в 5 метрах от базовой станции. В логе `RSRP = -68 дБм` (отличная мощность!), но `SINR = -1 дБ` и скорость мизерная. В чём причина?",
-          options: [
-            "Слишком маленькая длина волны",
-            "Высокий RSRP показывает громкость сигнала, но низкий SINR говорит о сильных помехах (интерференции) от соседней соты или другого источника на той же частоте",
-            "RSRP всегда должен быть положительным числом",
-            "Это означает, что включён режим 256-QAM"
-          ],
-          correct: 1,
-          explanation: "RSRP ≠ SINR! Можно стоять прямо под вышкой с громким сигналом, но «тонуть в помехах» — тогда SINR низкий, и скорость падает."
-        },
-        {
-          id: "qc-3",
-          type: "mcq",
-          q: "Инженер поднимает 4G-стенд: Open5GS + srsRAN 4G. Он запустил `open5gs-mmed`, `sgw`, `pgw`, а ещё заодно запустил `srsepc` из srsRAN 4G — и всё конфликтует. Что он сделал не так?",
-          options: [
-            "Нужно было запускать только srsepc и не запускать srsENB",
-            "Он запустил два ядра (EPC) одновременно: в связке с Open5GS встроенный srsEPC не нужен, от srsRAN 4G берут srsENB и srsUE",
-            "Open5GS не поддерживает 4G, только 5G",
-            "srsENB не умеет работать с MME по S1-MME"
-          ],
-          correct: 1,
-          explanation: "Open5GS уже реализует EPC (ядро 4G). От srsRAN 4G в такой связке используют srsENB (RAN) и srsUE (UE), подключая srsENB к Open5GS MME по S1-MME и SGW по S1-U."
-        },
-        {
-          id: "qc-4",
-          type: "mcq",
-          q: "В логе выросла метрика `BLER` (доля ошибочных блоков) до 35%. Какой механизм первым начнёт активно срабатывать на радиоучастке?",
-          options: [
-            "Переаутентификация SIM-карты в Core",
-            "Повторные передачи HARQ и последующее снижение MCS со стороны планировщика",
-            "Переход с IPv4 на PSTN",
-            "Отключение циклического префикса CP"
-          ],
-          correct: 1,
-          explanation: "BLER напрямую показывает долю ошибочных транспортных блоков и то, как часто срабатывает HARQ. При высоком BLER станция также понизит MCS."
-        },
-        {
-          id: "qc-5",
-          type: "mcq",
-          q: "Абонент в сети 5G NSA пытается позвонить голосом, но на стенде поднят только 5G-радиоучасток без IMS на LTE-якоре. Почему звонок не проходит?",
-          options: [
-            "В 5G вообще не бывает голосовой связи",
-            "В 5G NSA голос обычно идёт через VoLTE (IMS) на LTE-якоре; без IMS (или CSFB) голосовой вызов некуда маршрутизировать",
-            "Для голоса в 5G обязательно нужен GPRS",
-            "Голос требует нумерологию μ = 4"
-          ],
-          correct: 1,
-          explanation: "В 5G SA используется VoNR через IMS, а в 5G NSA — обычно VoLTE через IMS на LTE-якоре."
-        },
-        {
-          id: "qc-6",
-          type: "mcq",
-          q: "В логе LTE 20 МГц ты видишь `PRB = 100`, но скорость всё равно невысокая. Почему так может быть?",
-          options: [
-            "100 PRB — это минимально возможное значение, нужно 1000 PRB",
-            "PRB показывает только количество выделенных частотных плиток; итоговая скорость также зависит от MCS (модуляции и кода) и MIMO rank",
-            "В полосе 20 МГц LTE не бывает 100 PRB",
-            "PRB отвечает только за Control plane"
-          ],
-          correct: 1,
-          explanation: "В LTE 20 МГц максимум — 100 PRB (1200 поднесущих ≈ 18 МГц). Если выделены все 100 PRB, но из-за плохого SINR стоит QPSK (низкий MCS) и rank 1, скорость будет небольшой."
-        }
-      ]
-    }
-  },
+  cliCheatsheet: [
+    { cmd: "systemctl status open5gs-mmed open5gs-sgwcd open5gs-sgwud open5gs-smfd open5gs-upfd", layer: "Core · 4G EPC", why: "Проверяет, что все нужные демоны ядра Open5GS запущены и не упали с ошибкой конфига." },
+    { cmd: "ip addr show ogstun", layer: "Core · U-plane", why: "Показывает виртуальный сетевой интерфейс ядра (обычно 10.45.0.1/16), через который трафик UE выходит наружу." },
+    { cmd: "sudo sysctl -w net.ipv4.ip_forward=1", layer: "Linux · Маршрут", why: "Разрешает ядру Linux пересылать IP-пакеты из туннеля ogstun в реальный интернет." },
+    { cmd: "sudo srsenb enb.conf", layer: "RAN · 4G", why: "Запускает базовую станцию 4G (eNodeB). Ищи в логе S1 Setup Response — значит связь с MME (S1-MME) поднялась." },
+    { cmd: "sudo srsue ue.conf", layer: "UE · 4G", why: "Запускает программный 4G-модем. В логе жди: Found Cell → RRC Connected → Network attach successful → IP." },
+    { cmd: "tail -f /var/log/open5gs/mme.log", layer: "Логи · C-plane", why: "Живые логи MME: тут видно S1-MME handshake, Attach Request, проверку SIM и причины отказа регистрации." },
+    { cmd: "sudo tshark -i lo -f 'sctp or port 2152'", layer: "Диагностика", why: "Перехватывает S1-MME/N2 (SCTP — Control plane) и GTP-U (UDP 2152 — User plane) на стенде." },
+    { cmd: "gnb -c gnb_rf_b200_tdd_n78_20mhz.yml", layer: "RAN · 5G OCUDU", why: "Запускает 5G SA gNB (CU/DU). В логе проверяй NG Setup с AMF (N2) и живые метрики SINR / MCS / PRB / BLER." }
+  ],
 
   /* ========================================================================
      МИНИ-ИГРЫ НА СОПОСТАВЛЕНИЕ
@@ -1083,63 +180,107 @@ window.COURSE_DATA = {
       categories: ["RAN", "Core", "IMS", "Радио"],
       items: [
         { label: "Open5GS", target: "Core", hint: "Открытое ядро: EPC для 4G, 5GC для 5G" },
-        { label: "OCUDU", target: "RAN", hint: "5G CU/DU, преемник srsRAN Project" },
-        { label: "IMS4G / VoLTE", target: "IMS", hint: "Голосовая надстройка над пакетной сетью" },
-        { label: "QuaDRiGa", target: "Радио", hint: "Модель распространения радиоканала" },
-        { label: "WiMAX", target: "RAN", hint: "Альтернативный радиостандарт доступа" },
+        { label: "OCUDU", target: "RAN", hint: "5G CU/DU, преемник srsRAN Project (Linux Foundation)" },
+        { label: "IMS4G / Kamailio", target: "IMS", hint: "Голосовая надстройка над пакетной сетью" },
+        { label: "QuaDRiGa", target: "Радио", hint: "Модель распространения радиоканала (Fraunhofer)" },
+        { label: "WiMAX (802.16)", target: "RAN", hint: "Альтернативный радиостандарт доступа" },
         { label: "srsENB (srsRAN 4G)", target: "RAN", hint: "Базовая станция 4G LTE" },
-        { label: "5GC (SBA)", target: "Core", hint: "Сервис-ориентированное ядро 5G" }
+        { label: "5GC (AMF/SMF/UPF)", target: "Core", hint: "Сервис-ориентированное ядро 5G" }
       ]
     },
     {
       id: "match-gen",
       title: "Поколения 2G–5G",
-      desc: "Соотнеси термины и ключевые компоненты с их поколением мобильной связи.",
+      desc: "Соотнеси термины, узлы и ключевые идеи с их поколением мобильной связи.",
       categories: ["2G", "3G", "4G", "5G"],
       items: [
         { label: "BTS + BSC, GPRS/EDGE", target: "2G", hint: "GSM: цифровой голос и первые пакетные данные" },
         { label: "NodeB + RNC (UMTS/WCDMA)", target: "3G", hint: "CS + PS, мобильный интернет для масс" },
         { label: "eNB + EPC (all-IP), VoLTE", target: "4G", hint: "LTE: всё перешло в IP" },
         { label: "gNB (CU/DU) + 5GC (SBA), VoNR", target: "5G", hint: "NR: slicing, low latency, разные типы трафика" },
-        { label: "Bearer + 15 кГц фиксированный SCS", target: "4G", hint: "Сессия трафика и фиксированная сетка LTE" },
+        { label: "Bearer + фиксированный SCS 15 кГц", target: "4G", hint: "Сессия трафика и фиксированная сетка LTE" },
         { label: "PDU session + нумерология μ = 0…4", target: "5G", hint: "Гибкая сетка поднесущих и сессия 5G" }
+      ]
+    },
+    {
+      id: "match-epc5gc",
+      title: "Узлы ядра: 4G EPC vs 5G 5GC vs IMS",
+      desc: "Разложи ключевые сетевые функции по их архитектурам.",
+      categories: ["4G EPC", "5G 5GC", "IMS / Голос"],
+      items: [
+        { label: "MME (сигнализация LTE)", target: "4G EPC", hint: "MME думает: attach, мобильность, S1-MME" },
+        { label: "SGW / PGW (шлюзы LTE)", target: "4G EPC", hint: "SGW везёт, PGW выпускает в интернет" },
+        { label: "AMF (доступ и мобильность)", target: "5G 5GC", hint: "Наследник части функций MME в 5G (интерфейс N2)" },
+        { label: "SMF + UPF (сессии и трафик)", target: "5G 5GC", hint: "SMF управляет PDU session, UPF гонит трафик (N3→N6)" },
+        { label: "P-CSCF / I-CSCF / S-CSCF", target: "IMS / Голос", hint: "SIP-узлы голосовой надстройки VoLTE / VoNR" },
+        { label: "NRF (каталог сервисов SBA)", target: "5G 5GC", hint: "Network Repository Function в сервис-ориентированном 5GC" }
       ]
     }
   ],
 
   /* ========================================================================
-     ГЛОССАРИЙ И КАРТОЧКИ (FLASHCARDS)
+     СКВОЗНОЙ ГЛОССАРИЙ И КАРТОЧКИ ИНТЕРВАЛЬНОГО ПОВТОРЕНИЯ (46 ШТ.)
+     Включает оригинальные карточки и мнемоники из знания/сети-связи/карточки.md
      ======================================================================== */
   glossary: [
-    // Занятие 01
-    { id: "t-ue", term: "UE", orig: "User Equipment", meaning: "Абонентское устройство: телефон, модем, радиомодуль.", lesson: "01", tag: "Каркас" },
-    { id: "t-ran", term: "RAN", orig: "Radio Access Network", meaning: "Радиоучасток: базовая станция и управление радиоресурсами.", lesson: "01", tag: "Каркас" },
-    { id: "t-core", term: "Core", orig: "Core Network", meaning: "Ядро сети: аутентификация SIM, сессии, мобильность, выход во внешние сети.", lesson: "01", tag: "Каркас" },
-    { id: "t-enb-gnb", term: "eNB / gNB", orig: "evolved NodeB / next-gen NodeB", meaning: "Базовая станция 4G LTE / базовая станция 5G NR (часто делится на CU/DU).", lesson: "01", tag: "Поколения" },
-    { id: "t-epc-5gc", term: "EPC / 5GC", orig: "Evolved Packet Core / 5G Core", meaning: "Пакетное ядро 4G (all-IP) / сервис-ориентированное ядро 5G (SBA).", lesson: "01", tag: "Поколения" },
-    { id: "t-cs-ps", term: "CS / PS", orig: "Circuit Switched / Packet Switched", meaning: "Коммутация каналов (классический голос 2G/3G) / коммутация пакетов (данные).", lesson: "01", tag: "Поколения" },
-    { id: "t-bearer", term: "Bearer / PDU session", orig: "—", meaning: "Логический канал / сессия передачи трафика в 4G (bearer) и 5G (PDU session).", lesson: "01", tag: "Сессии" },
-    { id: "t-planes", term: "C-plane / U-plane", orig: "Control / User plane", meaning: "Плоскость управления (сигнализация, «паспортный контроль») и плоскость данных (трафик, «багаж»).", lesson: "01", tag: "Каркас" },
-    { id: "t-ims", term: "IMS / VoLTE / VoNR", orig: "IP Multimedia Subsystem", meaning: "Голосовая надстройка над пакетной сетью для звонков в 4G (VoLTE) и 5G SA (VoNR).", lesson: "01", tag: "Услуги" },
-    { id: "t-nsasa", term: "5G NSA / SA", orig: "Non-Standalone / Standalone", meaning: "NSA — 5G-радио с опорой на 4G-ядро EPC; SA — самостоятельная сеть с ядром 5GC.", lesson: "01", tag: "Поколения" },
+    // Занятие 01 — Карта сети 2G–5G (с мнемониками из карточки.md)
+    { id: "t-framework", term: "Три звена каркаса", orig: "UE → RAN → Core → внешний мир", meaning: "Устройство (UE) → радиосеть (RAN) → ядро (Core) → интернет / PSTN. Поколения меняют детали, но не схему.", mnemonic: "«У-Р-К»: устройство, радио, ядро", lesson: "01", topic: "ran-core", tag: "Каркас" },
+    { id: "t-ue", term: "UE", orig: "User Equipment", meaning: "Абонентское устройство: телефон, модем, радиомодуль (на стенде — srsUE).", mnemonic: "«Ты сам» в аналогии со зданием", lesson: "01", topic: "ran-core", tag: "Каркас" },
+    { id: "t-ran", term: "RAN", orig: "Radio Access Network", meaning: "Радиоучасток: базовая станция и управление радиоресурсами. Доводит радио до устройства.", mnemonic: "«Вахта и лифт»: доводят до этажа", lesson: "01", topic: "ran-core", tag: "Каркас" },
+    { id: "t-core", term: "Core", orig: "Core Network", meaning: "Ядро сети: проверяет SIM, держит сессии и мобильность, выпускает трафик во внешние сети.", mnemonic: "«Администрация»: проверяет пропуск и выпускает в город", lesson: "01", topic: "ran-core", tag: "Каркас" },
+    { id: "t-planes", term: "C-plane / U-plane", orig: "Control / User plane", meaning: "Control plane — сигнализация (кто ты, можно ли, handover). User plane — сам трафик (сайты, видео, голос).", mnemonic: "Паспортный контроль и багаж", lesson: "01", topic: "planes", tag: "Каркас" },
+    { id: "t-enb-gnb", term: "eNB / gNB", orig: "evolved NodeB / next-gen NodeB", meaning: "Базовая станция 4G LTE (eNB) и базовая станция 5G NR (gNB, часто делится на CU и DU).", mnemonic: "e — evolved (4G), g — next-gen (5G)", lesson: "01", topic: "generations", tag: "Поколения" },
+    { id: "t-epc-5gc", term: "EPC / 5GC", orig: "Evolved Packet Core / 5G Core", meaning: "Пакетное ядро 4G (all-IP) и сервис-ориентированное ядро 5G (SBA).", mnemonic: "EPC — всё в IP; 5GC — микросервисы под разные типы трафика", lesson: "01", topic: "generations", tag: "Поколения" },
+    { id: "t-cs-ps", term: "CS / PS", orig: "Circuit Switched / Packet Switched", meaning: "Коммутация каналов (выделенный голосовой канал 2G/3G) и коммутация пакетов (данные; в 4G/5G всё пакетное).", mnemonic: "Канал «выделен целиком» vs пакеты «едут по очереди»", lesson: "01", topic: "generations", tag: "Поколения" },
+    { id: "t-bearer", term: "Bearer / PDU session", orig: "EPS Bearer / PDU Session", meaning: "Логическая сессия трафика с параметрами QoS: bearer в 4G, PDU session в 5G.", mnemonic: "«Носитель» в 4G, «сессия» в 5G", lesson: "01", topic: "sessions", tag: "Сессии" },
+    { id: "t-nsasa", term: "5G NSA vs SA", orig: "Non-Standalone / Standalone", meaning: "NSA — 5G-радио с опорой на LTE-якорь и EPC. SA — независимая 5G-сеть с gNB и ядром 5GC.", mnemonic: "SA — сам по себе; NSA — на плечах 4G", lesson: "01", topic: "generations", tag: "Поколения" },
+    { id: "t-2g-data", term: "GPRS / EDGE (2G)", orig: "General Packet Radio Service", meaning: "Пакетные данные поверх 2G (WAP, почта, медленный веб). «В 2G нет интернета» — бытовое упрощение.", mnemonic: "«Медленно — не значит ноль»", lesson: "01", topic: "generations", tag: "Поколения" },
 
-    // Занятие 02
-    { id: "t-signal", term: "Сигнал", orig: "signal", meaning: "Физическая величина, меняющаяся во времени (напряжение на антенне, поле).", lesson: "02", tag: "Физика" },
-    { id: "t-spectrum", term: "Спектр", orig: "spectrum", meaning: "Разложение сигнала по частотам: какие частоты присутствуют и с какой амплитудой.", lesson: "02", tag: "Физика" },
-    { id: "t-bw", term: "Полоса (bandwidth)", orig: "bandwidth", meaning: "Диапазон частот канала вокруг несущей. Шире полоса → линейно выше ёмкость.", lesson: "02", tag: "Спектр" },
-    { id: "t-carrier", term: "Несущая (f_c)", orig: "carrier", meaning: "Центральная частота, на которую «садится» модулированная информация.", lesson: "02", tag: "Спектр" },
-    { id: "t-mod", term: "Модуляция", orig: "modulation", meaning: "Перенос бит на несущую через изменение амплитуды, частоты или фазы (в 4G/5G — QAM).", lesson: "02", tag: "Модуляция" },
-    { id: "t-const", term: "Созвездие", orig: "constellation", meaning: "Диаграмма точек-состояний QAM на I/Q плоскости (4, 16, 64 или 256 точек).", lesson: "02", tag: "Модуляция" },
-    { id: "t-ofdm", term: "OFDM", orig: "Orthogonal Frequency-Division Multiplexing", meaning: "Деление широкого канала на много узких ортогональных поднесущих для борьбы с многолучевостью.", lesson: "02", tag: "OFDM" },
-    { id: "t-subc", term: "Поднесущая (SCS)", orig: "subcarrier / subcarrier spacing", meaning: "Узкий частотный канал внутри OFDM. Разнос Δf = 1/T_u (15 кГц в LTE, 15·2^μ в 5G).", lesson: "02", tag: "OFDM" },
-    { id: "t-cp", term: "CP", orig: "cyclic prefix", meaning: "Защитная копия конца OFDM-символа в его начале; гасит эхо многолучевости ценой части скорости.", lesson: "02", tag: "OFDM" },
-    { id: "t-mimo", term: "MIMO", orig: "Multiple-Input Multiple-Output", meaning: "Несколько антенн на TX и RX: даёт diversity (надёжность), spatial multiplexing (скорость) или beamforming (дальность).", lesson: "02", tag: "MIMO" },
-    { id: "t-rank", term: "Rank / layers", orig: "MIMO rank", meaning: "Число независимых пространственных потоков MIMO в текущем канале.", lesson: "02", tag: "MIMO" },
-    { id: "t-sinr", term: "SNR / SINR", orig: "Signal-to-(Interference+Noise) Ratio", meaning: "Качество радиоканала: отношение полезного сигнала к шуму (и помехам от соседних сот).", lesson: "02", tag: "Логи RAN" },
-    { id: "t-rsrp", term: "RSRP", orig: "Reference Signal Received Power", meaning: "Мощность принятого опорного сигнала («насколько громко слышно станцию»). Не путать с SINR!", lesson: "02", tag: "Логи RAN" },
-    { id: "t-fading", term: "Замирания", orig: "fading", meaning: "Случайные провалы уровня сигнала из-за многолучевого сложения волн при движении.", lesson: "02", tag: "Канал" },
-    { id: "t-mcs", term: "MCS", orig: "Modulation and Coding Scheme", meaning: "Индекс комбинации модуляции (QPSK…256-QAM) и скорости кодирования; подбирается при link adaptation.", lesson: "02", tag: "Логи RAN" },
-    { id: "t-prb", term: "PRB", orig: "Physical Resource Block", meaning: "Минимальная «плитка» частоты и времени (12 поднесущих × слот), которую планировщик выдаёт UE.", lesson: "02", tag: "Логи RAN" },
-    { id: "t-bler", term: "BLER / HARQ", orig: "Block Error Rate / Hybrid ARQ", meaning: "Доля ошибочных транспортных блоков и механизм быстрых повторных передач на радиоучастке.", lesson: "02", tag: "Логи RAN" }
+    // Занятие 02 — Сигналы и процессы
+    { id: "t-signal", term: "Сигнал и период T", orig: "signal, T = 1 / f", meaning: "Колебание физической величины во времени. Период обратно пропорционален частоте: при 100 МГц T = 10 нс.", mnemonic: "1 ГГц = 1 нс, 100 МГц = 10 нс", lesson: "02", topic: "wave", tag: "Физика" },
+    { id: "t-lambda", term: "Длина волны λ", orig: "wavelength, λ = c / f", meaning: "Расстояние за один период (c ≈ 3·10⁸ м/с). Выше частота → короче волна, хуже стены, шире каналы.", mnemonic: "700 МГц ≈ 43 см; 3,5 ГГц ≈ 8,6 см; 28 ГГц ≈ 1,1 см", lesson: "02", topic: "wave", tag: "Физика" },
+    { id: "t-spectrum", term: "Спектр и полоса B", orig: "spectrum / bandwidth", meaning: "Разложение сигнала по частотам. Полоса B — диапазон частот вокруг несущей f_c; края защищены гард-интервалами.", mnemonic: "Осциллограмма и спектр — два взгляда на один сигнал", lesson: "02", topic: "spectrum", tag: "Спектр" },
+    { id: "t-prb", term: "PRB", orig: "Physical Resource Block", meaning: "Минимальная частотно-временная «плитка» планировщика: 12 поднесущих × слот (в LTE: 180 кГц × 0,5 мс).", mnemonic: "PRB — сколько «плиток» дали, а не готовая скорость", lesson: "02", topic: "spectrum", tag: "Логи RAN" },
+    { id: "t-qam", term: "QAM и созвездие", orig: "Quadrature Amplitude Modulation", meaning: "Меняет амплитуду и фазу одновременно. QPSK=2, 16-QAM=4, 64-QAM=6, 256-QAM=8 бит/символ.", mnemonic: "Плотнее точки → выше скорость, но сильнее боится шума", lesson: "02", topic: "qam", tag: "Модуляция" },
+    { id: "t-ofdm", term: "OFDM", orig: "Orthogonal Frequency-Division Multiplexing", meaning: "Режет широкий канал на много узких ортогональных поднесущих (Δf = 1/T_u), чтобы символ был длиннее эха многолучевости.", mnemonic: "Много медленных дорожек вместо одной сверхбыстрой", lesson: "02", topic: "ofdm", tag: "OFDM" },
+    { id: "t-cp", term: "Циклический префикс (CP)", orig: "Cyclic Prefix", meaning: "Копия конца OFDM-символа, вставленная в начало. Гасит хвост многолучевости (ISI) ценой части скорости.", mnemonic: "«Бампер» в начале символа от эха", lesson: "02", topic: "ofdm", tag: "OFDM" },
+    { id: "t-numerology", term: "Нумерология 5G (μ)", orig: "5G NR Numerology", meaning: "Гибкий разнос поднесущих Δf = 15·2^μ кГц (μ = 0…4) и длина слота 1/2^μ мс. Типовой 5G FR1: μ = 1 (30 кГц, 0,5 мс).", mnemonic: "μ + 1 → разнос ×2, слот ÷2", lesson: "02", topic: "ofdm", tag: "OFDM" },
+    { id: "t-papr", term: "PAPR и DFT-s-OFDM", orig: "Peak-to-Average Power Ratio", meaning: "Высокий пик-фактор — минус OFDM. В 5G uplink применяют DFT-s-OFDM с меньшим PAPR для экономии батареи и дальности UE.", mnemonic: "Меньше пики → легче усилителю телефона", lesson: "02", topic: "ofdm", tag: "OFDM" },
+    { id: "t-mimo", term: "MIMO и rank", orig: "Multiple-Input Multiple-Output", meaning: "Несколько антенн TX/RX: Diversity (надёжность), Spatial multiplexing (скорость), Beamforming (дальность). Rank — число независимых слоёв.", mnemonic: "2×2 MIMO не гарантирует ×2 скорости без хорошего SNR и rank 2", lesson: "02", topic: "mimo", tag: "MIMO" },
+    { id: "t-shannon", term: "Предел Шеннона", orig: "C = B · log₂(1 + SINR)", meaning: "Теоретический потолок скорости: растёт с полосой B линейно, а с SINR — лишь логарифмически.", mnemonic: "Удвоить полосу выгоднее, чем бесконечно крутить мощность", lesson: "02", topic: "sinr", tag: "Канал" },
+    { id: "t-rsrp-sinr", term: "RSRP vs SINR", orig: "Reference Signal Received Power / SINR", meaning: "RSRP — громкость опорного сигнала, SINR — чистота канала (сигнал / шум+помехи). Высокий RSRP при низком SINR скорости не даёт.", mnemonic: "Громко в шумной толпе ≠ разборчиво", lesson: "02", topic: "sinr", tag: "Логи RAN" },
+    { id: "t-mcs", term: "MCS и Link Adaptation", orig: "Modulation and Coding Scheme", meaning: "Комбинация порядка QAM и скорости кода. При падении SINR станция снижает MCS, чтобы связь не рвалась.", mnemonic: "Падение MCS в логе — не поломка, а самосохранение связи", lesson: "02", topic: "sinr", tag: "Логи RAN" },
+    { id: "t-bler", term: "BLER / HARQ", orig: "Block Error Rate / Hybrid ARQ", meaning: "Доля ошибочных транспортных блоков и механизм быстрых повторных передач на радиоучастке.", mnemonic: "Вырос BLER → HARQ переспрашивает пакеты", lesson: "02", topic: "sinr", tag: "Логи RAN" },
+
+    // Занятие 03 — 4G EPC и путь пакета
+    { id: "t-mme", term: "MME", orig: "Mobility Management Entity", meaning: "Главный узел Control plane в 4G EPC: аутентификация (через HSS), Attach, paging, handover, интерфейс S1-MME.", mnemonic: "«MME думает, SGW везёт, PGW выпускает, HSS помнит»", lesson: "03", topic: "epc", tag: "4G EPC" },
+    { id: "t-hss", term: "HSS", orig: "Home Subscriber Server", meaning: "База абонентов 4G: хранит IMSI, секретные ключи SIM (Ki/OPc), профили тарифов и APN. Связь с MME по S6a.", mnemonic: "«HSS помнит» — паспортный стол ядра", lesson: "03", topic: "epc", tag: "4G EPC" },
+    { id: "t-sgw", term: "SGW", orig: "Serving Gateway", meaning: "Локальный якорь пользовательских данных (U-plane) в EPC: принимает GTP-U от eNB по S1-U и шлёт к PGW по S5/S8.", mnemonic: "«SGW везёт» пакеты между вышкой и PGW", lesson: "03", topic: "epc", tag: "4G EPC" },
+    { id: "t-pgw", term: "PGW", orig: "PDN Gateway", meaning: "Выходной шлюз 4G EPC: выдаёт UE IP-адрес, применяет QoS и выпускает трафик в интернет / IMS через SGi.", mnemonic: "«PGW выпускает» наружу и выдаёт IP", lesson: "03", topic: "epc", tag: "4G EPC" },
+    { id: "t-s1", term: "S1-MME и S1-U", orig: "S1 Control / User interfaces", meaning: "Два интерфейса между eNB и EPC: S1-MME (SCTP) ведёт сигнализацию к MME, S1-U (GTP-U/UDP 2152) несёт трафик к SGW.", mnemonic: "S1-MME — приказы, S1-U — грузовики с трафиком", lesson: "03", topic: "epc", tag: "Интерфейсы" },
+    { id: "t-gtpu", term: "GTP-U", orig: "GPRS Tunnelling Protocol – User", meaning: "Протокол инкапсуляции IP-пакетов абонента в туннели (UDP порт 2152) на участках S1-U / N3 и S5/S8.", mnemonic: "Труба, по которой едут пакеты абонента внутри сети оператора", lesson: "03", topic: "epc", tag: "Протоколы" },
+
+    // Занятие 04 — srsRAN 4G + Open5GS стенд
+    { id: "t-srsran4g", term: "srsRAN 4G", orig: "srsUE + srsENB + srsEPC", meaning: "Открытый 4G-стек (AGPL-3.0). На стенде с Open5GS берут srsENB (RAN) и srsUE (UE), а встроенный srsEPC не запускают.", mnemonic: "4G-стек ≠ 5G OCUDU", lesson: "04", topic: "stand", tag: "Стенд" },
+    { id: "t-open5gs", term: "Open5GS", orig: "Open Source 5GC & EPC (C, Rel-19)", meaning: "Открытая реализация ядра мобильной сети (AGPL-3.0 / коммерческая NewPlane): работает и как 4G EPC, и как 5G 5GC.", mnemonic: "Одно ядро на два поколения — 4G EPC и 5G 5GC", lesson: "04", topic: "stand", tag: "Стенд" },
+    { id: "t-sdr-zmq", term: "SDR и режим ZMQ", orig: "Software-Defined Radio / ZeroMQ", meaning: "SDR (USRP, BladeRF) превращает ПК в радиостанцию; ZMQ позволяет соединить srsUE и srsENB виртуально по TCP без железа.", mnemonic: "ZMQ — «радио по проводу» для отладки на одном ПК", lesson: "04", topic: "stand", tag: "Стенд" },
+
+    // Занятие 05 — IMS и VoLTE
+    { id: "t-ims", term: "IMS / IMS4G", orig: "IP Multimedia Subsystem", meaning: "Голосовая и мультимедийная надстройка поверх пакетного ядра (VoLTE в 4G, VoNR в 5G SA). Не отдельное звено каркаса.", mnemonic: "IMS — «надстройка», а не «этаж»", lesson: "05", topic: "ims", tag: "IMS / VoLTE" },
+    { id: "t-sip", term: "SIP", orig: "Session Initiation Protocol", meaning: "Текстовый протокол сигнализации для установления, изменения и завершения голосовых вызовов в IMS (INVITE → 180 Ringing → 200 OK).", mnemonic: "«Алло, давай созвонимся» на языке IP", lesson: "05", topic: "ims", tag: "IMS / VoLTE" },
+    { id: "t-cscf", term: "P-CSCF / I-CSCF / S-CSCF", orig: "Proxy / Interrogating / Serving CSCF", meaning: "Три узла управления SIP-вызовами в IMS: P — входная точка для UE, I — маршрутизатор/поиск S-CSCF, S — мозг регистрации и звонка.", mnemonic: "P — приёмная, I — справочная, S — главный диспетчер", lesson: "05", topic: "ims", tag: "IMS / VoLTE" },
+    { id: "t-qci15", term: "QCI 5 и QCI 1", orig: "QoS Class Identifier", meaning: "В VoLTE SIP-сигнализация идёт по приоритетному bearer QCI 5, а сам голос (RTP-пакеты) — по выделенному QCI 1 с гарантированной задержкой.", mnemonic: "QCI 5 — набрать номер, QCI 1 — сам разговор без лагов", lesson: "05", topic: "ims", tag: "IMS / VoLTE" },
+
+    // Занятие 06 — 5G SA: OCUDU + 5GC
+    { id: "t-ocudu", term: "OCUDU", orig: "Linux Foundation 5G CU/DU", meaning: "Преемник srsRAN Project (с дек. 2025; старый репо в архиве с июня 2026). Лицензия BSD 3-Clause Open MPI.", mnemonic: "5G-вышка нового поколения под крылом Linux Foundation", lesson: "06", topic: "5g-sa", tag: "5G SA" },
+    { id: "t-cudu", term: "CU / DU / RU", orig: "Central / Distributed / Radio Unit", meaning: "Функциональное разделение gNB в 5G/O-RAN: CU — верхние протоколы (RRC/PDCP), DU — реальное время (RLC/MAC/high-PHY), RU — радиочасть у антенны.", mnemonic: "CU — мозг, DU — рефлексы, RU — антенна и радио", lesson: "06", topic: "5g-sa", tag: "5G SA" },
+    { id: "t-sba", term: "SBA (5GC)", orig: "Service-Based Architecture", meaning: "Архитектура ядра 5G, где функции (AMF, SMF, AUSF, UDM, NRF) общаются как веб-сервисы по HTTP/2 API вместо жёстких точка-точка связей.", mnemonic: "Микросервисы в телекоме вместо монолита", lesson: "06", topic: "5g-sa", tag: "5G SA" },
+    { id: "t-amf-smf-upf", term: "AMF / SMF / UPF", orig: "Access / Session / User Plane Function", meaning: "Ключевая тройка 5GC: AMF — доступ и мобильность (N2), SMF — управление PDU-сессиями, UPF — чистый скоростной трафик (N3→N6).", mnemonic: "AMF = MME-доступ, SMF = MME-сессии, UPF = SGW+PGW трафик", lesson: "06", topic: "5g-sa", tag: "5G SA" },
+
+    // Занятие 07 — QuaDRiGa, 5G NTN, WiMAX
+    { id: "t-quadriga", term: "QuaDRiGa", orig: "QUAsi Deterministic RadIo channel GenerAtor", meaning: "Инструмент моделирования 3D MIMO и спутниковых радиоканалов от Fraunhofer HHI (v2.8.1). Лицензия строго non-commercial.", mnemonic: "Виртуальный полигон радиоволн для 5G и спутников", lesson: "07", topic: "extra", tag: "Радиоканал" },
+    { id: "t-ntn", term: "5G NTN", orig: "Non-Terrestrial Networks", meaning: "Интеграция спутников (LEO/MEO/GEO) и высотных платформ (HAPS) в 5G. Главные вызовы — задержка RTT и доплеровский сдвиг.", mnemonic: "5G из космоса: далеко и быстро летит → задержка и доплер", lesson: "07", topic: "extra", tag: "5G NTN" },
+    { id: "t-doppler-feeder", term: "Доплер и Feeder link", orig: "Doppler shift / Feeder link", meaning: "Спутник LEO летит ~7,5 км/с → сдвиг частоты (доплер). Feeder link — канал между спутником и наземным шлюзом (gateway).", mnemonic: "Service link — к телефону, Feeder link — к наземной станции", lesson: "07", topic: "extra", tag: "5G NTN" },
+    { id: "t-wimax", term: "WiMAX", orig: "IEEE 802.16", meaning: "Широкополосный беспроводной доступ на OFDMA — исторический конкурент раннего LTE. Проиграл из-за экосистемы и миграции операторов 2G/3G → LTE.", mnemonic: "Технологически сильный, но операторы выбрали путь 3GPP", lesson: "07", topic: "extra", tag: "WiMAX" }
   ]
 };
