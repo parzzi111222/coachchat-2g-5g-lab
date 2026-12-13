@@ -617,11 +617,20 @@ window.CircuitsApp = (() => {
 
   /* ========================================================================
      5. ВСЕ 50 ЭКЗАМЕНАЦИОННЫХ БИЛЕТОВ + СИМУЛЯТОР БИЛЕТА (#circuits/tickets)
+        С ПОДДЕРЖКОЙ ОБЫЧНОГО РЕЖИМА И АВТОПРОВЕРКИ GEMINI AI!
      ======================================================================== */
   function renderTickets(app, params, shared) {
     let dayFilter = params.get("day") || "all";
     let search = "";
     let drawnTicket = params.get("draw") === "1" ? drawRandomTicket() : null;
+    const AI = window.AIGrader;
+    const aiLoading = {};
+    const aiErrors = {};
+    const localChecked = {};
+    const openPractice = {};
+
+    if (!shared.state.circuits.ticketAnswers) shared.state.circuits.ticketAnswers = {};
+    if (!shared.state.circuits.ticketAiReviews) shared.state.circuits.ticketAiReviews = {};
 
     function drawRandomTicket() {
       const part1 = CD.tickets.slice(0, 25);
@@ -633,9 +642,66 @@ window.CircuitsApp = (() => {
       };
     }
 
+    function renderTicketCheckBlock(t, prefix) {
+      const key = `${prefix}-${t.n}`;
+      const aiOn = !!(AI && AI.isAiActive());
+      const ans = shared.state.circuits.ticketAnswers[t.n] || "";
+      const rev = shared.state.circuits.ticketAiReviews[t.n] || null;
+      const busy = !!aiLoading[t.n];
+      const err = aiErrors[t.n] || "";
+      const isLoc = !!localChecked[t.n];
+
+      return `
+        <div class="ticket-practice-body">
+          <textarea class="open-input" rows="2" placeholder="Напиши ответ на вопрос № ${t.n} своими словами (формулы, определения, условия)…" data-t-ans="${t.n}">${escapeHtml(ans)}</textarea>
+          <div class="open-btn-bar">
+            ${aiOn ? `
+              <button type="button" class="btn-xs btn-accent" data-t-ai="${t.n}" ${busy ? "disabled" : ""}>
+                ${busy ? "✦ Gemini проверяет…" : (rev ? "✦ Обновить AI-оценку" : "✦ Проверить с Gemini")}
+              </button>
+              <button type="button" class="btn-xs" data-t-loc="${t.n}" ${busy ? "disabled" : ""}>Сверить локально</button>
+            ` : `
+              <button type="button" class="btn-xs btn-accent" data-t-loc="${t.n}">Сверить с эталоном</button>
+              <button type="button" class="btn-xs" data-t-ai-cfg>✦ Включить Gemini AI</button>
+            `}
+          </div>
+
+          ${err ? `
+            <div class="ai-error-box">
+              <span class="mono-kicker">ОШИБКА GEMINI API</span>
+              <p>${escapeHtml(err)}</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-xs btn-accent" data-t-ai-cfg>⚙ Настроить ключ / прокси</button>
+                <button type="button" class="btn-xs" data-t-loc="${t.n}">Сверить локально</button>
+              </div>
+            </div>
+          ` : ""}
+
+          ${(rev || isLoc) ? `
+            <div class="open-review-card" id="rev-${key}">
+              ${rev && AI ? AI.renderAiReviewHtml(rev) : ""}
+              ${!rev && isLoc ? `
+                <div class="open-review-row">
+                  <span class="mono-kicker">ТВОЙ ОТВЕТ</span>
+                  <p>${ans.trim() ? escapeHtml(ans) : "<em class='muted'>Пусто — попробуй сначала сформулировать ответ сам.</em>"}</p>
+                </div>
+              ` : ""}
+              <div class="open-review-row">
+                <span class="mono-kicker">ЭТАЛОННЫЙ ОТВЕТ (БИЛЕТ № ${t.n})</span>
+                <p>${t.a}</p>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
     function render() {
       const known = shared.state.circuits.ticketsKnown;
       const knownCount = CD.tickets.filter(t => known[t.n]).length;
+      const aiOn = !!(AI && AI.isAiActive());
+      const aiCfg = AI ? AI.getConfig() : null;
+      const aiModel = AI ? AI.getEffectiveModel() : "";
 
       const filtered = CD.tickets.filter(t => {
         if (dayFilter === "unknown" && known[t.n]) return false;
@@ -648,15 +714,34 @@ window.CircuitsApp = (() => {
       });
 
       app.innerHTML = `
-        <div class="wrap">
+        <div class="wrap" data-tickets-root>
           <header class="masthead">
             <p class="eyebrow"><a href="#circuits/home">Теория цепей</a> <span class="sep">/</span> официальный список</p>
             <div class="section-head-row">
               <h1>50 экзаменационных вопросов</h1>
               <button type="button" class="btn-sm btn-accent" id="draw-ticket-btn">🎲 Вытянуть случайный билет</button>
             </div>
-            <p class="lede">Выучено <strong>${knownCount} из 50</strong> вопросов. Сначала сформулируй ответ вслух, затем раскрой эталон и отметь статус.</p>
+            <p class="lede">Выучено <strong>${knownCount} из 50</strong> вопросов. Отвечай письменно в обычном режиме или с автооценкой через Gemini AI.</p>
           </header>
+
+          <div class="ai-mode-bar ${aiOn ? "is-ai-on" : ""}">
+            <div class="ai-mode-bar-text">
+              <strong>${aiOn
+                ? `✦ AI-экзаменатор Gemini (${escapeHtml(aiModel)}${aiCfg?.proxyUrl?.trim() ? " · прокси" : ""})`
+                : "Обычный режим (самопроверка билетов без API)"}</strong>
+              <span>${aiOn
+                ? `Отвечай на любой билет письменно — Gemini проверит формулы, поставит оценку 0–10 и сам отметит «✓ Знаю» от ${aiCfg?.passThreshold || 7}/10.`
+                : "Можно отвечать вслух/письменно и сверять с эталоном, либо подключить бесплатный ключ Gemini (с поддержкой прокси) для автооценки."}</span>
+            </div>
+            <div class="ai-mode-bar-actions">
+              ${aiOn ? `
+                <button type="button" class="btn-xs" data-t-ai-cfg>⚙ Настроить / Прокси</button>
+                <button type="button" class="btn-xs" data-t-ai-off>Обычный режим</button>
+              ` : `
+                <button type="button" class="btn-xs btn-accent" data-t-ai-cfg>✦ Подключить Gemini AI</button>
+              `}
+            </div>
+          </div>
 
           ${drawnTicket ? `
             <section class="exam-ticket-box">
@@ -673,11 +758,13 @@ window.CircuitsApp = (() => {
               <div class="ticket-draw-list">
                 <div class="ticket-draw-item">
                   <strong>Вопрос 1 (№ ${drawnTicket.q1.n}):</strong> ${drawnTicket.q1.q}
-                  <details style="margin-top:6px;"><summary>Эталонный ответ</summary><p class="answer">${drawnTicket.q1.a}</p></details>
+                  ${renderTicketCheckBlock(drawnTicket.q1, "draw1")}
+                  <details style="margin-top:8px;"><summary>Эталонный ответ</summary><p class="answer">${drawnTicket.q1.a}</p></details>
                 </div>
                 <div class="ticket-draw-item">
                   <strong>Вопрос 2 (№ ${drawnTicket.q2.n}):</strong> ${drawnTicket.q2.q}
-                  <details style="margin-top:6px;"><summary>Эталонный ответ</summary><p class="answer">${drawnTicket.q2.a}</p></details>
+                  ${renderTicketCheckBlock(drawnTicket.q2, "draw2")}
+                  <details style="margin-top:8px;"><summary>Эталонный ответ</summary><p class="answer">${drawnTicket.q2.a}</p></details>
                 </div>
                 <div class="ticket-draw-item">
                   <strong>Задача (${drawnTicket.problem.cat}):</strong> ${drawnTicket.problem.prompt}
@@ -702,6 +789,8 @@ window.CircuitsApp = (() => {
           <div class="tickets-list">
             ${filtered.map(t => {
               const isOk = !!known[t.n];
+              const rev = shared.state.circuits.ticketAiReviews[t.n];
+              const isOpen = !!(openPractice[t.n] || rev || aiErrors[t.n] || localChecked[t.n]);
               return `
                 <div class="ticket-card ${isOk ? "is-known" : ""}">
                   <div class="ticket-head">
@@ -710,12 +799,17 @@ window.CircuitsApp = (() => {
                       <strong>${t.q}</strong>
                       <div class="ticket-meta">
                         <a class="tag" href="#circuits/${t.day}" style="text-decoration:none;">День ${t.day.slice(-2)} ↗</a>
+                        ${rev ? `<span class="badge ${rev.passed ? "badge-ok" : "badge-warn"}">Gemini: ${rev.score}/10</span>` : ""}
                         <button type="button" class="btn-xs ${isOk ? "btn-done" : ""}" data-tk="${t.n}">
                           ${isOk ? "✓ Знаю" : "Отметить «Знаю»"}
                         </button>
                       </div>
                     </div>
                   </div>
+                  <details class="ticket-practice" data-t-prac="${t.n}" ${isOpen ? "open" : ""}>
+                    <summary>${aiOn ? "✦ Написать и проверить ответ с Gemini" : "✍ Написать и проверить свой ответ"}</summary>
+                    ${renderTicketCheckBlock(t, "list")}
+                  </details>
                   <details class="ticket-ans">
                     <summary>Показать чёткий ответ и формулы</summary>
                     <p>${t.a}</p>
@@ -730,6 +824,68 @@ window.CircuitsApp = (() => {
       document.getElementById("draw-ticket-btn")?.addEventListener("click", () => { drawnTicket = drawRandomTicket(); render(); });
       document.getElementById("redraw-btn")?.addEventListener("click", () => { drawnTicket = drawRandomTicket(); render(); });
       document.getElementById("close-draw-btn")?.addEventListener("click", () => { drawnTicket = null; render(); });
+
+      app.querySelectorAll("[data-t-ai-cfg]").forEach(b => b.addEventListener("click", () => AI?.openSettingsModal(shared.showToast)));
+      app.querySelector("[data-t-ai-off]")?.addEventListener("click", () => {
+        AI?.saveConfig({ mode: "local" });
+        shared.showToast("Переключено на обычный режим (без API)");
+      });
+
+      app.querySelectorAll("[data-t-prac]").forEach(det => {
+        det.addEventListener("toggle", () => {
+          openPractice[Number(det.dataset.tPrac)] = det.open;
+        });
+      });
+
+      app.querySelectorAll("[data-t-ans]").forEach(ta => {
+        ta.addEventListener("input", () => {
+          const n = Number(ta.dataset.tAns);
+          shared.state.circuits.ticketAnswers[n] = ta.value;
+          shared.saveState();
+        });
+      });
+
+      app.querySelectorAll("[data-t-loc]").forEach(b => {
+        b.addEventListener("click", () => {
+          const n = Number(b.dataset.tLoc);
+          delete aiErrors[n];
+          localChecked[n] = true;
+          openPractice[n] = true;
+          render();
+        });
+      });
+
+      app.querySelectorAll("[data-t-ai]").forEach(b => {
+        b.addEventListener("click", async () => {
+          const n = Number(b.dataset.tAi);
+          const ticket = CD.tickets.find(x => x.n === n);
+          if (!ticket || !AI) return;
+          aiLoading[n] = true;
+          openPractice[n] = true;
+          delete aiErrors[n];
+          render();
+
+          try {
+            const review = await AI.gradeAnswer({
+              subject: "Теория электрических цепей (Ч. 1, подготовка к экзамену)",
+              question: `Экзаменационный вопрос № ${ticket.n}: ${ticket.q}`,
+              referenceAnswer: ticket.a,
+              studentAnswer: shared.state.circuits.ticketAnswers[n] || ""
+            });
+            shared.state.circuits.ticketAiReviews[n] = review;
+            if (review.passed) shared.state.circuits.ticketsKnown[n] = true;
+            shared.saveState();
+            shared.showToast(review.passed
+              ? `✦ Gemini: ${review.score}/10 — Билет № ${n} засчитан!`
+              : `Gemini: ${review.score}/10 — Доработай формулы и проверь снова`);
+          } catch (err) {
+            aiErrors[n] = err?.message || "Ошибка при обращении к Gemini API.";
+          } finally {
+            delete aiLoading[n];
+            render();
+          }
+        });
+      });
 
       app.querySelectorAll("[data-df]").forEach(b => b.addEventListener("click", () => { dayFilter = b.dataset.df; render(); }));
       const sIn = document.getElementById("ticket-search");
@@ -747,6 +903,12 @@ window.CircuitsApp = (() => {
       });
     }
 
+    if (AI) {
+      const unsub = AI.onChange(() => {
+        if (!app.querySelector("[data-tickets-root]")) { unsub(); return; }
+        render();
+      });
+    }
     render();
   }
 

@@ -1,10 +1,11 @@
-const CACHE_NAME = "coachchat-portal-v5";
+const CACHE_NAME = "coachchat-portal-v6";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/style.css",
   "./assets/transitions.js",
+  "./assets/ai-grader.js",
   "./assets/art/arena_bg.webp",
   "./assets/art/kirchhoff.webp",
   "./assets/art/architect_5g.webp",

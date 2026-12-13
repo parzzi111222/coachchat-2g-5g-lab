@@ -28,6 +28,7 @@
     openDone: {},        // { openId: true }
     openAnswers: {},     // { openId: "text" }
     openChecked: {},     // { openId: true }
+    openAiReviews: {},   // { openId: { score, verdict, passed, ... } }
     srs: {},             // { termId: { box: 0..4, nextDue: timestamp } }
     matchingDone: {},    // { gameId: true }
     readLessons: {},     // { lessonId: true }
@@ -38,6 +39,8 @@
       quizScores: {},
       weakSpots: {},
       ticketsKnown: {},
+      ticketAnswers: {},
+      ticketAiReviews: {},
       daysDone: {},
       solvedProblems: 0
     }
@@ -62,6 +65,7 @@
         openDone: parsed.openDone || {},
         openAnswers: parsed.openAnswers || {},
         openChecked: parsed.openChecked || {},
+        openAiReviews: parsed.openAiReviews || {},
         srs: parsed.srs || {},
         matchingDone: parsed.matchingDone || {},
         readLessons: parsed.readLessons || {},
@@ -71,6 +75,8 @@
           quizScores: pc.quizScores || {},
           weakSpots: pc.weakSpots || {},
           ticketsKnown: pc.ticketsKnown || {},
+          ticketAnswers: pc.ticketAnswers || {},
+          ticketAiReviews: pc.ticketAiReviews || {},
           daysDone: pc.daysDone || {},
           solvedProblems: pc.solvedProblems || 0
         }
@@ -722,14 +728,45 @@
   }
 
   function renderOpenQuestions(container, questions, onUpdate) {
+    const aiLoading = {};
+    const aiErrors = {};
+    const AI = window.AIGrader;
+
     function draw() {
+      const aiOn = !!(AI && AI.isAiActive());
+      const aiCfg = AI ? AI.getConfig() : null;
+      const aiModel = AI ? AI.getEffectiveModel() : "";
+
       container.innerHTML = `
-        <p class="small" style="margin-bottom:16px;">Техника «Объясни обратно» (L3–L4): напиши ответ в 1–3 предложениях своими словами, затем нажми «Проверить и разобрать» — увидишь свой ответ, ключевые смыслы, эталон и кнопку повторения на карточках.</p>
+        <p class="small" style="margin-bottom:12px;">Техника «Объясни обратно» (L3–L4): напиши ответ в 1–3 предложениях своими словами. Работает в обычном офлайн-режиме или с автооценкой и автозачётом через Gemini AI.</p>
+
+        <div class="ai-mode-bar ${aiOn ? "is-ai-on" : ""}">
+          <div class="ai-mode-bar-text">
+            <strong>${aiOn
+              ? `✦ AI-режим: Gemini (${escapeHtml(aiModel)}${aiCfg?.proxyUrl?.trim() ? " · прокси" : ""})`
+              : "Обычный режим (без API-ключа)"}</strong>
+            <span>${aiOn
+              ? `Gemini оценивает ответ по смыслу (0–10), находит опечатки и автоматически засчитывает от ${aiCfg?.passThreshold || 7}/10.`
+              : "Локальный разбор по ключевым словам + ручной зачёт. Подключи бесплатный ключ Gemini для автооценки (поддерживается прокси)."}</span>
+          </div>
+          <div class="ai-mode-bar-actions">
+            ${aiOn ? `
+              <button type="button" class="btn-xs" data-open-ai-settings>⚙ Настроить / Прокси</button>
+              <button type="button" class="btn-xs" data-open-ai-off>Обычный режим</button>
+            ` : `
+              <button type="button" class="btn-xs btn-accent" data-open-ai-settings>✦ Подключить Gemini AI</button>
+            `}
+          </div>
+        </div>
+
         <ol class="quiz open-quiz-list">
           ${questions.map(item => {
             const isDone = !!state.openDone[item.id];
             const isChecked = !!state.openChecked[item.id];
             const savedText = state.openAnswers[item.id] || "";
+            const aiReview = state.openAiReviews[item.id] || null;
+            const isBusy = !!aiLoading[item.id];
+            const errMsg = aiErrors[item.id] || "";
             const lower = savedText.toLowerCase();
             const kws = item.keywords || [];
             const matched = kws.filter(k => lower.includes(k.toLowerCase()));
@@ -740,24 +777,46 @@
                 <strong>${formatInlineCode(item.q)}</strong>
                 <textarea class="open-input" rows="2" placeholder="Напиши ответ своими словами (сохраняется локально)…" data-open-input="${item.id}">${escapeHtml(savedText)}</textarea>
                 <div class="open-btn-bar">
-                  <button type="button" class="btn-sm btn-accent" data-open-check="${item.id}">
-                    ${isChecked ? "Обновить разбор" : "Проверить и разобрать"}
-                  </button>
+                  ${aiOn ? `
+                    <button type="button" class="btn-sm btn-accent" data-open-ai-check="${item.id}" ${isBusy ? "disabled" : ""}>
+                      ${isBusy ? "✦ Gemini проверяет…" : (aiReview ? "✦ Обновить AI-оценку" : "✦ Проверить с Gemini")}
+                    </button>
+                    <button type="button" class="btn-sm" data-open-check="${item.id}" ${isBusy ? "disabled" : ""}>
+                      Локально
+                    </button>
+                  ` : `
+                    <button type="button" class="btn-sm btn-accent" data-open-check="${item.id}">
+                      ${isChecked ? "Обновить разбор" : "Проверить и разобрать"}
+                    </button>
+                  `}
                   <details class="hint-inline">
                     <summary>Подсказка</summary>
                     <p class="answer">${formatInlineCode(item.hint)}</p>
                   </details>
                 </div>
 
-                ${isChecked ? `
+                ${errMsg ? `
+                  <div class="ai-error-box">
+                    <span class="mono-kicker">ОШИБКА GEMINI API</span>
+                    <p>${escapeHtml(errMsg)}</p>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                      <button type="button" class="btn-xs btn-accent" data-open-ai-settings>⚙ Настроить ключ / прокси</button>
+                      <button type="button" class="btn-xs" data-open-check="${item.id}">Разобрать локально (без AI)</button>
+                    </div>
+                  </div>
+                ` : ""}
+
+                ${(isChecked || aiReview) ? `
                   <div class="open-review-card">
+                    ${aiReview && AI ? AI.renderAiReviewHtml(aiReview) : ""}
+
                     <div class="open-review-row">
                       <span class="mono-kicker">ТВОЙ ОТВЕТ</span>
                       <p>${savedText.trim() ? escapeHtml(savedText) : "<em class='muted'>Пусто — попробуй сформулировать хотя бы тезис!</em>"}</p>
                     </div>
                     ${kws.length ? `
                       <div class="open-review-row">
-                        <span class="mono-kicker">АНАЛИЗ КЛЮЧЕВЫХ СМЫСЛОВ</span>
+                        <span class="mono-kicker">АНАЛИЗ КЛЮЧЕВЫХ СМЫСЛОВ (${matched.length}/${kws.length})</span>
                         <div class="kw-row">
                           ${matched.map(k => `<span class="badge badge-ok">✓ ${escapeHtml(k)}</span>`).join("")}
                           ${missed.map(k => `<span class="badge badge-warn">пропущено: ${escapeHtml(k)}</span>`).join("")}
@@ -770,7 +829,7 @@
                     </div>
                     <div class="open-grade-row">
                       <button type="button" class="btn-sm ${isDone ? "btn-done" : ""}" data-open-toggle="${item.id}">
-                        ${isDone ? "✓ Зачтено" : "Зачесть ответ ✓"}
+                        ${isDone ? "✓ Зачтено" : "Зачесть вручную ✓"}
                       </button>
                       ${item.topic ? `<a class="btn-sm" href="#glossary?topic=${encodeURIComponent(item.topic)}">Повторение: карточки по теме →</a>` : ""}
                     </div>
@@ -782,6 +841,14 @@
         </ol>
       `;
 
+      container.querySelectorAll("[data-open-ai-settings]").forEach(b => {
+        b.addEventListener("click", () => AI?.openSettingsModal(showToast));
+      });
+      container.querySelector("[data-open-ai-off]")?.addEventListener("click", () => {
+        AI?.saveConfig({ mode: "local" });
+        showToast("Переключено на обычный режим (без API)");
+      });
+
       container.querySelectorAll("[data-open-input]").forEach(ta => {
         ta.addEventListener("input", () => {
           state.openAnswers[ta.dataset.openInput] = ta.value;
@@ -791,9 +858,45 @@
 
       container.querySelectorAll("[data-open-check]").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.openChecked[btn.dataset.openCheck] = true;
+          const id = btn.dataset.openCheck;
+          delete aiErrors[id];
+          state.openChecked[id] = true;
           saveState();
           draw();
+        });
+      });
+
+      container.querySelectorAll("[data-open-ai-check]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.openAiCheck;
+          const item = questions.find(q => q.id === id);
+          if (!item || !AI) return;
+          aiLoading[id] = true;
+          delete aiErrors[id];
+          draw();
+
+          try {
+            const review = await AI.gradeAnswer({
+              subject: "Мобильные сети 2G–5G (телекоммуникации)",
+              question: item.q,
+              referenceAnswer: item.answer,
+              keywords: item.keywords || [],
+              studentAnswer: state.openAnswers[id] || ""
+            });
+            state.openAiReviews[id] = review;
+            state.openChecked[id] = true;
+            state.openDone[id] = !!review.passed;
+            saveState();
+            if (onUpdate) onUpdate();
+            showToast(review.passed
+              ? `✦ Gemini: ${review.score}/10 — Автозачтено!`
+              : `Gemini: ${review.score}/10 — Доработай ответ и проверь снова`);
+          } catch (err) {
+            aiErrors[id] = err?.message || "Ошибка при обращении к Gemini API.";
+          } finally {
+            delete aiLoading[id];
+            draw();
+          }
         });
       });
 
@@ -805,6 +908,13 @@
           if (onUpdate) onUpdate();
           draw();
         });
+      });
+    }
+
+    if (AI) {
+      const unsub = AI.onChange(() => {
+        if (!document.body.contains(container)) { unsub(); return; }
+        draw();
       });
     }
     draw();
@@ -2130,6 +2240,7 @@
 
   applyTheme(state.theme);
   updateMasteryUI();
+  window.AIGrader?.initUI(showToast);
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     applyTheme(state.theme === "dark" ? "light" : "dark");

@@ -29,6 +29,11 @@
       <nav class="main-nav" id="main-nav" aria-label="Основная навигация"></nav>
 
       <div class="topbar-actions">
+        <button class="ai-trigger" id="ai-open-btn" type="button" title="Настройки автопроверки Gemini AI и прокси" aria-label="Настройки AI-проверки">
+          <span class="ai-dot" aria-hidden="true"></span>
+          <span class="ai-short" aria-hidden="true">AI</span>
+          <span class="ai-trigger-text" id="ai-trigger-text">AI-проверка</span>
+        </button>
         <button class="search-trigger" id="search-open-btn" type="button" title="Поиск по всем курсам (клавиша /)" aria-label="Поиск">
           <span>⌕</span>
           <span class="search-trigger-text">Поиск</span>
@@ -80,9 +85,24 @@
     </div>
   </div>
 
+  <!-- Настройки Gemini AI и прокси для автопроверки открытых ответов -->
+  <div class="modal-backdrop" id="ai-modal" hidden>
+    <div class="modal-dialog modal-ai" role="dialog" aria-modal="true" aria-label="Настройки AI-проверки Gemini">
+      <div class="modal-search-head">
+        <div class="modal-ai-title">
+          <span class="mono-kicker">COACHCHAT // GEMINI AUTO-GRADER</span>
+          <strong>Автопроверка ответов (Gemini API + Прокси)</strong>
+        </div>
+        <button type="button" class="icon-btn" id="ai-close-btn" aria-label="Закрыть настройки AI">✕</button>
+      </div>
+      <div class="modal-ai-body" id="ai-modal-body"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="assets/transitions.js"></script>
+  <script src="assets/ai-grader.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/lessons.js"></script>
   <script src="assets/quizzes.js"></script>
