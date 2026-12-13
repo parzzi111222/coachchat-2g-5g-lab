@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0b0c">
-  <title>CoachCHAT · Интерактивный курс по мобильным сетям 2G–5G</title>
-  <meta name="description" content="Интерактивный учебный портал по мобильным сетям 2G–5G, радиосигналам, srsRAN 4G, Open5GS, IMS/VoLTE, OCUDU, QuaDRiGa, 5G NTN и WiMAX: конспекты, симуляторы, тесты, интервальные карточки и шпаргалка.">
+  <title>CoachCHAT · Учебный портал: 2G–5G и Теория цепей</title>
+  <meta name="description" content="Мультипредметный интерактивный учебный портал: Мобильные сети 2G–5G (7 занятий, 9 симуляторов) и Теория электрических цепей (7-дневная подготовка к сессии с нуля, 50 билетов, 7 симуляторов, генератор задач).">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b0c'/%3E%3Crect x='4' y='4' width='10' height='10' fill='%23ff4438'/%3E%3Cpath d='M18 10h10M18 16h10M4 22h24M4 27h16' stroke='%23f4f1ea' stroke-width='2.5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
@@ -13,29 +13,28 @@
 <body>
   <div class="progress-bar" id="read-progress" aria-hidden="true"></div>
 
-  <header class="topbar">
+  <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#home" data-route="home">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name">CoachCHAT</span>
-        <span class="brand-tag">2G–5G LAB</span>
-      </a>
+      <div class="brand-cluster">
+        <a class="brand" href="#portal" id="brand-portal-link" title="Вернуться к выбору предмета">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">CoachCHAT</span>
+        </a>
+        <a class="subject-switch-pill" href="#portal" id="subject-switch-pill" title="Сменить предмет">
+          <span id="subject-pill-label">ПРЕДМЕТЫ</span>
+          <span class="switch-arrows">⇄</span>
+        </a>
+      </div>
 
-      <nav class="main-nav" aria-label="Основная навигация">
-        <a href="#home" data-route="home">Курс</a>
-        <a href="#tests" data-route="tests">Тесты</a>
-        <a href="#labs" data-route="labs">Лаборатория</a>
-        <a href="#cheatsheet" data-route="cheatsheet">Шпаргалка</a>
-        <a href="#glossary" data-route="glossary">Карточки</a>
-      </nav>
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация"></nav>
 
       <div class="topbar-actions">
-        <button class="search-trigger" id="search-open-btn" type="button" title="Поиск по курсу (клавиша /)" aria-label="Поиск по курсу">
+        <button class="search-trigger" id="search-open-btn" type="button" title="Поиск по всем курсам (клавиша /)" aria-label="Поиск">
           <span>⌕</span>
           <span class="search-trigger-text">Поиск</span>
           <kbd>/</kbd>
         </button>
-        <div class="mastery-pill" id="topbar-mastery" title="Общий прогресс по курсу">
+        <div class="mastery-pill" id="topbar-mastery" title="Прогресс по текущему курсу">
           <span class="mastery-dot"></span>
           <span id="topbar-mastery-text">0%</span>
         </div>
@@ -47,25 +46,19 @@
         </button>
       </div>
     </div>
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация" hidden>
-      <a href="#home" data-route="home">Курс и 7 занятий</a>
-      <a href="#tests" data-route="tests">Тесты, формулы и ошибки</a>
-      <a href="#labs" data-route="labs">Интерактивная лаборатория</a>
-      <a href="#cheatsheet" data-route="cheatsheet">Шпаргалка, карта и стенд</a>
-      <a href="#glossary" data-route="glossary">Карточки и глоссарий</a>
-    </nav>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация" hidden></nav>
   </header>
 
   <main id="app" class="app-root" tabindex="-1">
     <div class="wrap loading-state">
-      <p class="mono muted">Загрузка материалов курса…</p>
+      <p class="mono muted">Загрузка портала…</p>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="wrap site-footer-inner">
       <div>
-        <span class="mono">CoachCHAT · 7 занятий · уровень L2–L3</span>
+        <span class="mono">CoachCHAT · Учебный портал (2G–5G + Теория цепей)</span>
         <span class="sep">·</span>
         <span class="muted">Работает офлайн · прогресс хранится в браузере</span>
       </div>
@@ -76,11 +69,11 @@
     </div>
   </footer>
 
-  <!-- Глобальный поиск по курсу -->
+  <!-- Глобальный поиск по всем предметам -->
   <div class="modal-backdrop" id="search-modal" hidden>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="Поиск по всему курсу">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="Поиск по курсам">
       <div class="modal-search-head">
-        <input type="search" id="global-search-input" class="modal-search-input" placeholder="Искать термин, тему, формулу, команду или конспект…" autocomplete="off">
+        <input type="search" id="global-search-input" class="modal-search-input" placeholder="Искать тему, билет ТЭЦ, формулу, термин 5G или команду…" autocomplete="off">
         <button type="button" class="icon-btn" id="search-close-btn" aria-label="Закрыть поиск">✕</button>
       </div>
       <div class="modal-search-results" id="global-search-results"></div>
@@ -89,10 +82,15 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="assets/transitions.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/lessons.js"></script>
   <script src="assets/quizzes.js"></script>
   <script src="assets/sims.js"></script>
+  <script src="assets/circuits-data.js"></script>
+  <script src="assets/circuits-lessons.js"></script>
+  <script src="assets/circuits-sims.js"></script>
+  <script src="assets/circuits-app.js"></script>
   <script src="assets/app.js"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

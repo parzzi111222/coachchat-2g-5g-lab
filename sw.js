@@ -1,13 +1,18 @@
-const CACHE_NAME = "coachchat-2g5g-v2";
+const CACHE_NAME = "coachchat-portal-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/style.css",
+  "./assets/transitions.js",
   "./assets/data.js",
   "./assets/lessons.js",
   "./assets/quizzes.js",
   "./assets/sims.js",
+  "./assets/circuits-data.js",
+  "./assets/circuits-lessons.js",
+  "./assets/circuits-sims.js",
+  "./assets/circuits-app.js",
   "./assets/app.js"
 ];
 

@@ -32,10 +32,19 @@
     matchingDone: {},    // { gameId: true }
     readLessons: {},     // { lessonId: true }
     labChecks: {},       // { chkId: true }
-    formulaSolved: 0
+    formulaSolved: 0,
+    circuits: {
+      lastDay: "day-01",
+      quizScores: {},
+      weakSpots: {},
+      ticketsKnown: {},
+      daysDone: {},
+      solvedProblems: 0
+    }
   };
 
   let state = loadState();
+  let currentSubject = "portal"; // portal | 5g | circuits
   let toastTimer = null;
   let routeCleanup = null;
 
@@ -44,6 +53,7 @@
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
       if (!raw) return structuredClone(defaultState);
       const parsed = JSON.parse(raw);
+      const pc = parsed.circuits || {};
       const merged = {
         ...structuredClone(defaultState),
         ...parsed,
@@ -55,7 +65,15 @@
         srs: parsed.srs || {},
         matchingDone: parsed.matchingDone || {},
         readLessons: parsed.readLessons || {},
-        labChecks: parsed.labChecks || {}
+        labChecks: parsed.labChecks || {},
+        circuits: {
+          lastDay: pc.lastDay || "day-01",
+          quizScores: pc.quizScores || {},
+          weakSpots: pc.weakSpots || {},
+          ticketsKnown: pc.ticketsKnown || {},
+          daysDone: pc.daysDone || {},
+          solvedProblems: pc.solvedProblems || 0
+        }
       };
       // Migrate v1 knownTerms into srs
       if (parsed.knownTerms) {
@@ -182,9 +200,153 @@
   }
 
   function updateMasteryUI() {
-    const m = computeMastery();
     const el = document.getElementById("topbar-mastery-text");
-    if (el) el.textContent = `${m.pct}%`;
+    if (!el) return;
+    if (currentSubject === "circuits" && window.CircuitsApp) {
+      el.textContent = `${window.CircuitsApp.computeCircuitsMastery(state).pct}%`;
+    } else if (currentSubject === "portal" && window.CircuitsApp) {
+      const m5 = computeMastery().pct;
+      const mc = window.CircuitsApp.computeCircuitsMastery(state).pct;
+      el.textContent = `${Math.round((m5 + mc) / 2)}%`;
+    } else {
+      el.textContent = `${computeMastery().pct}%`;
+    }
+  }
+
+  /* ========================================================================
+     0. ГЛАВНЫЙ ПОРТАЛ ВЫБОРА ПРЕДМЕТА (#portal) + EPIC TRANSITIONS
+     ======================================================================== */
+  function renderPortal() {
+    const m5g = computeMastery();
+    const mc = window.CircuitsApp.computeCircuitsMastery(state);
+
+    app.innerHTML = `
+      <div class="portal-shell">
+        <canvas class="portal-bg-canvas" id="portal-bg-canvas" aria-hidden="true"></canvas>
+        <div class="portal-center">
+          <div class="portal-header">
+            <span class="mono-kicker">COACHCHAT · УЧЕБНЫЙ ПОРТАЛ</span>
+            <h1 class="portal-title">Выбери предмет</h1>
+            <p class="portal-sub">Сверху — мобильные сети 2G–5G, снизу — боевая подготовка к сессии по Теории цепей с нуля за 7 дней. Жми на карточку!</p>
+          </div>
+
+          <div class="portal-stack">
+            <!-- СВЕРХУ: 2G–5G -->
+            <button type="button" class="portal-card portal-5g" data-launch="5g">
+              <div class="portal-card-glow"></div>
+              <div class="portal-card-top">
+                <span class="portal-num">01 // TELECOM &amp; RF</span>
+                <span class="portal-badge-5g">Прогресс: ${m5g.pct}%</span>
+              </div>
+              <div class="portal-card-body">
+                <h2>Мобильные сети 2G–5G</h2>
+                <p>Каркас UE → RAN → Core, сигналы и QAM/OFDM/MIMO, srsRAN 4G, Open5GS, IMS/VoLTE, OCUDU 5G SA, QuaDRiGa, 5G NTN и WiMAX.</p>
+              </div>
+              <div class="portal-card-meta">
+                <span>7 занятий</span>
+                <span>9 симуляторов</span>
+                <span>${m5g.quizTotal} вопрос</span>
+                <span>46 карточек SRS</span>
+                <strong class="portal-go">Войти в курс ⟶</strong>
+              </div>
+            </button>
+
+            <div class="portal-divider"><span>ИЛИ</span></div>
+
+            <!-- СНИЗУ: ТЕОРИЯ ЦЕПЕЙ -->
+            <button type="button" class="portal-card portal-circuits" data-launch="circuits">
+              <div class="portal-card-glow"></div>
+              <div class="portal-card-top">
+                <span class="portal-num">02 // СЕССИЯ · 7 ДНЕЙ С НУЛЯ</span>
+                <span class="portal-badge-c">Готовность: ${mc.pct}%</span>
+              </div>
+              <div class="portal-card-body">
+                <h2>Теория электрических цепей</h2>
+                <p>Полная подготовка к экзамену с нуля (1,5–2 ч/день): R/L/C, Кирхгоф, комплексы и МКА, мощности, МКТ/МУН/Тевенен, трансформатор, фильтры, резонанс и 50 билетов.</p>
+              </div>
+              <div class="portal-card-meta">
+                <span>План 7 дней</span>
+                <span>7 симуляторов</span>
+                <span>Генератор задач РГЗ</span>
+                <span>50 билетов с ответами</span>
+                <strong class="portal-go">Начать подготовку ⟶</strong>
+              </div>
+            </button>
+
+            <div class="portal-soon">
+              <span class="mono">+</span> Новые предметы сессии будут добавляться сюда по мере загрузки материалов
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Ambient subtle particle/grid animation behind Portal cards
+    const bgCv = document.getElementById("portal-bg-canvas");
+    let bgRaf = null;
+    if (bgCv && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      const ctx = bgCv.getContext("2d");
+      const resizeBg = () => {
+        bgCv.width = bgCv.clientWidth || window.innerWidth;
+        bgCv.height = bgCv.clientHeight || window.innerHeight;
+      };
+      resizeBg();
+      const onResize = () => resizeBg();
+      window.addEventListener("resize", onResize);
+
+      let t = 0;
+      const tick = () => {
+        t += 0.016;
+        const w = bgCv.width, h = bgCv.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Top 5G subtle wave
+        ctx.strokeStyle = "rgba(255, 68, 56, 0.14)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 14) {
+          const y = h * 0.24 + Math.sin(x * 0.012 + t * 2.1) * 26 + Math.cos(x * 0.005 - t) * 14;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Bottom Circuit subtle pulse trace
+        ctx.strokeStyle = "rgba(0, 217, 255, 0.14)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        const seg = 64;
+        const baseY = h * 0.78;
+        ctx.moveTo(0, baseY);
+        for (let x = 0; x <= w; x += seg) {
+          const bump = Math.sin(x * 0.02 - t * 2.5) > 0.35 ? -22 : 0;
+          ctx.lineTo(x, baseY + bump);
+          ctx.lineTo(x + seg * 0.5, baseY + bump);
+        }
+        ctx.stroke();
+
+        bgRaf = requestAnimationFrame(tick);
+      };
+      bgRaf = requestAnimationFrame(tick);
+      routeCleanup = () => {
+        if (bgRaf) cancelAnimationFrame(bgRaf);
+        window.removeEventListener("resize", onResize);
+      };
+    }
+
+    // Launch with EPIC Canvas transition!
+    app.querySelectorAll("[data-launch]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.launch;
+        const destHash = target === "5g" ? "#home" : "#circuits/home";
+        if (window.PortalTransitions) {
+          window.PortalTransitions.play(target, () => {
+            location.hash = destHash;
+          });
+        } else {
+          location.hash = destHash;
+        }
+      });
+    });
   }
 
   function getLessonStatus(lessonId) {
@@ -652,7 +814,9 @@
      УНИВЕРСАЛЬНЫЙ ДВИЖОК ТЕСТОВ + ДНЕВНИК СЛАБЫХ МЕСТ
      ======================================================================== */
   function mountQuizRunner(container, opts) {
-    const { quizId, questions, mode = "practice", compact = false, isWeakDrill = false, onScoreUpdate, onBack } = opts;
+    const { quizId, questions, mode = "practice", compact = false, isWeakDrill = false, storeScope = "5g", onScoreUpdate, onBack } = opts;
+    const scoreBucket = storeScope === "circuits" ? state.circuits.quizScores : state.quizScores;
+    const weakBucket = storeScope === "circuits" ? state.circuits.weakSpots : state.weakSpots;
 
     let activeList = questions.slice();
     let idx = 0;
@@ -671,10 +835,10 @@
 
     function recordOutcome(q, isCorrect) {
       if (!isCorrect) {
-        const prev = state.weakSpots[q.id]?.count || 0;
-        state.weakSpots[q.id] = { count: prev + 1, lastWrongAt: Date.now() };
-      } else if (state.weakSpots[q.id]) {
-        delete state.weakSpots[q.id];
+        const prev = weakBucket[q.id]?.count || 0;
+        weakBucket[q.id] = { count: prev + 1, lastWrongAt: Date.now() };
+      } else if (weakBucket[q.id]) {
+        delete weakBucket[q.id];
       }
       saveState();
     }
@@ -682,9 +846,9 @@
     function saveBestScore() {
       if (!quizId || activeList.length !== questions.length) return;
       const correctCount = activeList.filter(q => answers[q.id]?.isCorrect).length;
-      const prev = state.quizScores[quizId]?.best || 0;
+      const prev = scoreBucket[quizId]?.best || 0;
       if (correctCount >= prev) {
-        state.quizScores[quizId] = { best: correctCount, total: activeList.length };
+        scoreBucket[quizId] = { best: correctCount, total: activeList.length };
         saveState();
         if (onScoreUpdate) onScoreUpdate();
       }
@@ -1756,37 +1920,50 @@
   function renderSearchResults(q) {
     const query = q.trim().toLowerCase();
     const hits = [];
+    const CD = window.CIRCUITS_DATA;
 
     if (!query) {
-      // Quick jump suggestions
-      DATA.roadmap.forEach(r => hits.push({
-        type: `Занятие ${r.num}`, title: r.title, sub: r.summary, href: `#${r.id}`
-      }));
+      hits.push({ type: "Портал", title: "Мобильные сети 2G–5G (7 занятий)", sub: "Каркас, сигналы, QAM/OFDM/MIMO, Open5GS, OCUDU", href: "#home" });
+      hits.push({ type: "Портал", title: "Теория цепей — Подготовка за 7 дней", sub: "50 билетов, генератор задач РГЗ, 7 симуляторов", href: "#circuits/home" });
+      CD.days.forEach(d => hits.push({ type: `ТЭЦ · День ${d.num}`, title: d.title, sub: `${d.tickets} · ${d.time}`, href: `#circuits/${d.id}` }));
+      DATA.roadmap.slice(0, 4).forEach(r => hits.push({ type: `5G · Зан. ${r.num}`, title: r.title, sub: r.summary, href: `#${r.id}` }));
     } else {
-      // 1. Lessons & sections
+      // Circuit Theory Days
+      Object.values(CD.lessons).forEach(l => {
+        const plain = (l.title + " " + l.lede + " " + l.memo + " " + l.bodyHtml.replace(/<[^>]+>/g, " ")).toLowerCase();
+        if (plain.includes(query)) {
+          hits.push({ type: `ТЭЦ · День ${l.num}`, title: l.title, sub: l.lede, href: `#circuits/${l.id}` });
+        }
+      });
+      // Circuit Theory 50 Exam Tickets
+      CD.tickets.forEach(t => {
+        if (`${t.n} ${t.q} ${t.a}`.toLowerCase().includes(query)) {
+          hits.push({ type: `ТЭЦ · Билет №${t.n}`, title: t.q, sub: t.a.slice(0, 120) + "…", href: `#circuits/tickets?day=${t.day}` });
+        }
+      });
+      // 5G Lessons
       Object.values(DATA.lessons).forEach(l => {
         const plain = (l.title + " " + l.lede + " " + l.memo + " " + l.bodyHtml.replace(/<[^>]+>/g, " ")).toLowerCase();
         if (plain.includes(query)) {
-          hits.push({ type: `Конспект ${l.num}`, title: l.title, sub: l.lede, href: `#${l.id}` });
+          hits.push({ type: `5G · Конспект ${l.num}`, title: l.title, sub: l.lede, href: `#${l.id}` });
         }
       });
-      // 2. Glossary
+      // 5G Glossary
       DATA.glossary.forEach(t => {
         const hay = `${t.term} ${t.orig} ${t.meaning} ${t.mnemonic || ""} ${t.tag}`.toLowerCase();
         if (hay.includes(query)) {
-          hits.push({ type: `Термин · Зан. ${t.lesson}`, title: `${t.term} (${t.orig})`, sub: t.meaning, href: `#glossary?topic=${t.topic || "all"}` });
+          hits.push({ type: `5G · Термин (Зан. ${t.lesson})`, title: `${t.term} (${t.orig})`, sub: t.meaning, href: `#glossary?topic=${t.topic || "all"}` });
         }
       });
-      // 3. CLI commands
+      // CLI & Licenses
       DATA.cliCheatsheet.forEach(c => {
         if ((c.cmd + " " + c.why + " " + c.layer).toLowerCase().includes(query)) {
-          hits.push({ type: `Команда · ${c.layer}`, title: c.cmd, sub: c.why, href: "#cheatsheet" });
+          hits.push({ type: `5G · Команда (${c.layer})`, title: c.cmd, sub: c.why, href: "#cheatsheet" });
         }
       });
-      // 4. Licenses
       DATA.licenses.forEach(l => {
         if ((l.tool + " " + l.license + " " + l.note).toLowerCase().includes(query)) {
-          hits.push({ type: "Лицензия", title: `${l.tool} — ${l.license}`, sub: l.note, href: "#cheatsheet" });
+          hits.push({ type: "5G · Лицензия", title: `${l.tool} — ${l.license}`, sub: l.note, href: "#cheatsheet" });
         }
       });
     }
@@ -1796,7 +1973,7 @@
       return;
     }
 
-    searchResults.innerHTML = hits.slice(0, 14).map(h => `
+    searchResults.innerHTML = hits.slice(0, 16).map(h => `
       <a class="search-hit" href="${h.href}">
         <span class="tag">${escapeHtml(h.type)}</span>
         <strong>${escapeHtml(h.title)}</strong>
@@ -1821,29 +1998,125 @@
   });
 
   /* ========================================================================
-     РОУТЕР И ИНИЦИАЛИЗАЦИЯ
+     ДИНАМИЧЕСКАЯ ШАПКА, РОУТЕР И ИНИЦИАЛИЗАЦИЯ
      ======================================================================== */
+  function renderTopNav(subject, activeKey) {
+    const mainNav = document.getElementById("main-nav");
+    const mNav = document.getElementById("mobile-nav");
+    const pillLbl = document.getElementById("subject-pill-label");
+    const pillEl = document.getElementById("subject-switch-pill");
+
+    let items = [];
+    if (subject === "circuits") {
+      if (pillLbl) pillLbl.textContent = "ТЕОРИЯ ЦЕПЕЙ";
+      if (pillEl) pillEl.className = "subject-switch-pill is-circuits";
+      items = [
+        { key: "home", href: "#circuits/home", label: "План 7 дней" },
+        { key: "tests", href: "#circuits/tests", label: "Задачи и тесты" },
+        { key: "labs", href: "#circuits/labs", label: "Лаборатория" },
+        { key: "tickets", href: "#circuits/tickets", label: "Билеты (50)" },
+        { key: "cheatsheet", href: "#circuits/cheatsheet", label: "Шпаргалка" }
+      ];
+    } else if (subject === "5g") {
+      if (pillLbl) pillLbl.textContent = "2G–5G LAB";
+      if (pillEl) pillEl.className = "subject-switch-pill is-5g";
+      items = [
+        { key: "home", href: "#home", label: "Курс" },
+        { key: "tests", href: "#tests", label: "Тесты" },
+        { key: "labs", href: "#labs", label: "Лаборатория" },
+        { key: "cheatsheet", href: "#cheatsheet", label: "Шпаргалка" },
+        { key: "glossary", href: "#glossary", label: "Карточки" }
+      ];
+    } else {
+      if (pillLbl) pillLbl.textContent = "ВЫБОР КУРСА";
+      if (pillEl) pillEl.className = "subject-switch-pill";
+      items = [
+        { key: "5g-jump", href: "#home", label: "2G–5G", fx: "5g" },
+        { key: "c-jump", href: "#circuits/home", label: "Теория цепей", fx: "circuits" }
+      ];
+    }
+
+    const html = items.map(it =>
+      `<a href="${it.href}" class="${it.key === activeKey ? "active" : ""}" ${it.fx ? `data-nav-fx="${it.fx}"` : ""}>${it.label}</a>`
+    ).join("");
+    if (mainNav) mainNav.innerHTML = html;
+    if (mNav) mNav.innerHTML = `<a href="#portal">⇄ Сменить предмет</a>` + html;
+
+    [mainNav, mNav].forEach(navEl => {
+      navEl?.querySelectorAll("[data-nav-fx]").forEach(a => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          const fx = a.dataset.navFx;
+          const dest = a.getAttribute("href");
+          if (window.PortalTransitions) {
+            window.PortalTransitions.play(fx, () => { location.hash = dest; });
+          } else {
+            location.hash = dest;
+          }
+        });
+      });
+    });
+  }
+
+  const sharedContext = {
+    get state() { return state; },
+    saveState,
+    showToast,
+    mountQuizRunner
+  };
+
   function navigate() {
     if (routeCleanup) { routeCleanup(); routeCleanup = null; }
     window.TelecomSims.cleanupAll();
+    window.CircuitSims?.cleanupAll();
     progressBar.style.width = "0";
 
-    const rawHash = (location.hash || "#home").replace(/^#/, "");
+    const rawHash = (location.hash || "#portal").replace(/^#/, "");
     const [routePath, queryStr] = rawHash.split("?");
     const params = new URLSearchParams(queryStr || "");
-
-    const validRoutes = ["home", "lesson-01", "lesson-02", "lesson-03", "lesson-04", "lesson-05", "lesson-06", "lesson-07", "tests", "labs", "cheatsheet", "glossary"];
-    const route = validRoutes.includes(routePath) ? routePath : "home";
-
-    const navHighlight = route.startsWith("lesson-") ? "home" : route;
-    document.querySelectorAll("[data-route]").forEach(a => {
-      a.classList.toggle("active", a.dataset.route === navHighlight);
-    });
 
     const mNav = document.getElementById("mobile-nav");
     const mBtn = document.getElementById("mobile-menu-toggle");
     if (mNav) mNav.hidden = true;
     if (mBtn) mBtn.setAttribute("aria-expanded", "false");
+
+    // 1. PORTAL HUB (default entry!)
+    if (!routePath || routePath === "portal") {
+      currentSubject = "portal";
+      renderTopNav("portal", "");
+      updateMasteryUI();
+      renderPortal();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+
+    // 2. CIRCUIT THEORY SUBJECT (#circuits/...)
+    if (routePath === "circuits" || routePath.startsWith("circuits/")) {
+      currentSubject = "circuits";
+      const sub = routePath.replace(/^circuits\/?/, "") || "home";
+      const activeKey = sub.startsWith("day-") ? "home" : sub;
+      renderTopNav("circuits", activeKey);
+      updateMasteryUI();
+
+      if (sub === "home") window.CircuitsApp.renderHome(app, sharedContext);
+      else if (sub.startsWith("day-")) routeCleanup = window.CircuitsApp.renderDay(app, sub, sharedContext);
+      else if (sub === "tests") window.CircuitsApp.renderTests(app, params, sharedContext);
+      else if (sub === "labs") window.CircuitsApp.renderLabs(app);
+      else if (sub === "tickets") window.CircuitsApp.renderTickets(app, params, sharedContext);
+      else if (sub === "cheatsheet") window.CircuitsApp.renderCheatsheet(app);
+      else window.CircuitsApp.renderHome(app, sharedContext);
+
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+
+    // 3. 2G-5G TELECOM SUBJECT (legacy hashes preserved 100%)
+    currentSubject = "5g";
+    const valid5G = ["home", "lesson-01", "lesson-02", "lesson-03", "lesson-04", "lesson-05", "lesson-06", "lesson-07", "tests", "labs", "cheatsheet", "glossary"];
+    const route = valid5G.includes(routePath) ? routePath : "home";
+    const navHighlight = route.startsWith("lesson-") ? "home" : route;
+    renderTopNav("5g", navHighlight);
+    updateMasteryUI();
 
     if (route === "home") renderHome();
     else if (route.startsWith("lesson-")) renderLesson(route);
@@ -1873,17 +2146,13 @@
 
   document.getElementById("export-progress-btn").addEventListener("click", async () => {
     const m = computeMastery();
+    const mc = window.CircuitsApp.computeCircuitsMastery(state);
     const lines = [
       `CoachCHAT · Отчёт о прогрессе (${new Date().toLocaleDateString("ru-RU")})`,
-      `Общий прогресс: ${m.pct}% · Решено формул: ${state.formulaSolved || 0} · Слабых мест: ${m.weakCount}`,
-      ...DATA.roadmap.map(r => {
-        const s = state.quizScores[r.id];
-        const t = DATA.quizzes[r.id].questions.length;
-        return `• ${r.num}. ${r.title}: ${s ? `${s.best}/${t}` : (state.readLessons[r.id] ? "прочитано" : "—")}`;
-      }),
-      `• Кейсы логов RAN: ${state.quizScores.cases ? `${state.quizScores.cases.best}/${DATA.quizzes.cases.questions.length}` : "—"}`,
-      `• Самопроверка (открытые): ${m.openDone}/${m.openTotal}`,
-      `• Карточки терминов: ${m.termsKnown}/${m.termsTotal}`
+      `=== 2G–5G (${m.pct}%) ===`,
+      `Тесты: ${m.quizCorrect}/${m.quizTotal} · Самопроверка: ${m.openDone}/${m.openTotal} · Карточки: ${m.termsKnown}/${m.termsTotal} · Формулы: ${state.formulaSolved || 0}`,
+      `=== Теория цепей (${mc.pct}%) ===`,
+      `Тесты (7 дней): ${mc.qOk}/${mc.qTot} · Выучено билетов: ${mc.tKnown}/${mc.tTot} · Решено задач РГЗ: ${mc.solvedProblems}`
     ].join("\n");
 
     try {

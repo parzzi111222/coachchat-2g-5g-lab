@@ -2522,3 +2522,409 @@ input[type="range"] {
   .fcard, .callout, .checklist-item { break-inside: avoid; }
   table { font-size: 8.5pt; }
 }
+
+/* ==========================================================================
+   PORTAL HUB, TRANSITION OVERLAYS & CIRCUIT THEORY STYLES (v3)
+   ========================================================================== */
+
+:root, [data-theme="dark"] {
+  --cyan: #00d9ff;
+  --cyan-soft: rgba(0, 217, 255, 0.12);
+}
+
+[data-theme="light"] {
+  --cyan: #0077b6;
+  --cyan-soft: rgba(0, 119, 182, 0.11);
+}
+
+.brand-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.subject-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font: 700 10.5px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.subject-switch-pill:hover { border-color: var(--ink); color: var(--ink); }
+.subject-switch-pill.is-5g { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.subject-switch-pill.is-circuits { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
+.switch-arrows { font-size: 12px; opacity: 0.85; }
+
+/* ---------- CENTERED SUBJECT PORTAL (#portal) ---------- */
+
+.portal-shell {
+  position: relative;
+  min-height: calc(100vh - 180px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.portal-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.portal-center {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 12px 0 24px;
+}
+
+.portal-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.portal-title {
+  max-width: none;
+  margin: 8px 0 10px;
+  font: 700 clamp(36px, 6.2vw, 58px)/1.02 var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.portal-sub {
+  max-width: 56ch;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+
+.portal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.portal-card {
+  position: relative;
+  width: 100%;
+  padding: 26px 28px 22px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.portal-card:hover {
+  transform: translateY(-3px);
+}
+
+.portal-card-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.portal-card:hover .portal-card-glow { opacity: 1; }
+
+.portal-5g {
+  border-top: 4px solid var(--accent);
+}
+.portal-5g .portal-card-glow {
+  background: radial-gradient(circle at 85% 20%, rgba(255, 68, 56, 0.18), transparent 58%);
+}
+.portal-5g:hover {
+  border-color: var(--accent);
+  box-shadow: 0 16px 40px rgba(255, 68, 56, 0.16);
+}
+
+.portal-circuits {
+  border-top: 4px solid var(--cyan);
+}
+.portal-circuits .portal-card-glow {
+  background: radial-gradient(circle at 15% 80%, rgba(0, 217, 255, 0.18), transparent 58%);
+}
+.portal-circuits:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 16px 40px rgba(0, 217, 255, 0.16);
+}
+
+.portal-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.portal-num {
+  font: 700 11px/1.3 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.portal-badge-5g,
+.portal-badge-c {
+  padding: 4px 9px;
+  font: 700 11px/1.2 var(--font-mono);
+  border: 1px solid;
+}
+
+.portal-badge-5g { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.portal-badge-c { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
+
+.portal-card-body h2 {
+  margin: 0 0 8px;
+  font: 700 clamp(24px, 3.6vw, 32px)/1.12 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.portal-card-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.portal-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font: 600 12px/1.3 var(--font-mono);
+  color: var(--muted);
+}
+
+.portal-go {
+  margin-left: auto;
+  font: 700 13px/1 var(--font-mono);
+}
+
+.portal-5g .portal-go { color: var(--accent); }
+.portal-circuits .portal-go { color: var(--cyan); }
+
+.portal-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font: 700 10.5px/1 var(--font-mono);
+  letter-spacing: 0.18em;
+}
+
+.portal-divider::before,
+.portal-divider::after {
+  content: "";
+  flex: 1 1 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.portal-soon {
+  margin-top: 6px;
+  padding: 12px 16px;
+  border: 1px dashed var(--line-strong);
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- FULL-SCREEN CANVAS TRANSITION OVERLAY ---------- */
+
+.fx-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #07080b;
+  overflow: hidden;
+  transition: opacity 0.28s ease;
+}
+
+.fx-transition.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fx-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fx-hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  pointer-events: none;
+  animation: fxPop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fxPop {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.fx-kicker {
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(7, 8, 11, 0.72);
+  color: #f2b544;
+  font: 700 11.5px/1.2 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.fx-circuits .fx-kicker { color: #00e5ff; border-color: rgba(0, 229, 255, 0.45); }
+.fx-5g .fx-kicker { color: #ff6a5f; border-color: rgba(255, 68, 56, 0.55); }
+
+.fx-headline {
+  margin: 14px 0 8px;
+  color: #ffffff;
+  font: 800 clamp(30px, 6.5vw, 64px)/1.02 var(--font-display);
+  letter-spacing: -0.04em;
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.85);
+}
+
+.fx-sub {
+  color: rgba(244, 241, 234, 0.85);
+  font: 600 13px/1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  background: rgba(7, 8, 11, 0.65);
+  padding: 4px 10px;
+}
+
+.fx-skip {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(7, 8, 11, 0.78);
+  color: #f4f1ea;
+  font: 600 12px/1 var(--font-mono);
+  cursor: pointer;
+}
+
+.fx-skip:hover { border-color: #ffffff; }
+
+/* ---------- CIRCUIT THEORY TICKETS UI ---------- */
+
+.exam-ticket-box {
+  margin: 0 0 26px;
+  padding: 20px 22px;
+  border: 1px solid var(--cyan);
+  border-top: 3px solid var(--cyan);
+  background: var(--surface);
+}
+
+.ticket-draw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ticket-draw-item {
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 14.5px;
+}
+
+.ticket-draw-item summary {
+  cursor: pointer;
+  color: var(--cyan);
+  font: 600 12.5px/1.4 var(--font-mono);
+}
+
+.tickets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ticket-card {
+  padding: 15px 18px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.ticket-card.is-known {
+  border-left: 3px solid var(--ok);
+}
+
+.ticket-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ticket-num {
+  flex-shrink: 0;
+  color: var(--cyan);
+  font: 700 15px/1.3 var(--font-mono);
+}
+
+.ticket-q-wrap { flex: 1 1 0; }
+
+.ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ticket-ans {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.ticket-ans summary {
+  cursor: pointer;
+  color: var(--accent);
+  font: 600 12.5px/1.4 var(--font-mono);
+}
+
+.ticket-ans p {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.circuit-ascii-card {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--code-bg);
+}
+
+@media (max-width: 760px) {
+  .portal-card { padding: 20px 18px 18px; }
+  .portal-go { margin-left: 0; width: 100%; }
+  .subject-switch-pill { padding: 3px 7px; font-size: 10px; }
+}
