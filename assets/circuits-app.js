@@ -198,7 +198,12 @@ window.CircuitsApp = (() => {
     let checked = null;
 
     function nextTask() {
-      task = generateCircuitProblem(kind);
+      const prevPrompt = task?.prompt;
+      let cand = generateCircuitProblem(kind);
+      for (let i = 0; i < 6 && prevPrompt && cand.prompt === prevPrompt; i++) {
+        cand = generateCircuitProblem(kind);
+      }
+      task = cand;
       userVal = "";
       checked = null;
       render();
@@ -558,8 +563,12 @@ window.CircuitsApp = (() => {
         qz = { id: null, title: `Отработка ошибок по ТЭЦ (${list.length})`, questions: list };
         isWeak = true;
       } else if (key === "exam") {
-        const pool = allCircuitQuestions().sort(() => Math.random() - 0.5).slice(0, 20);
-        qz = { id: "c-exam", title: "Итоговый экзаменационный тест по ТЭЦ (20 вопросов)", questions: pool };
+        const pool = allCircuitQuestions();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        }
+        qz = { id: "c-exam", title: "Итоговый экзаменационный тест по ТЭЦ (20 вопросов)", questions: pool.slice(0, 20) };
         mode = "exam";
       } else {
         qz = CD.quizzes[key];

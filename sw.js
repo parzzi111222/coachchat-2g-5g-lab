@@ -1,4 +1,4 @@
-const CACHE_NAME = "coachchat-portal-v6";
+const CACHE_NAME = "coachchat-portal-v7";
 const ASSETS = [
   "./",
   "./index.html",

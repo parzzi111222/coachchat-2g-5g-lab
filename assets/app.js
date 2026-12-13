@@ -121,6 +121,26 @@
     return escapeHtml(str).replace(/`([^`]+)`/g, "<code>$1</code>");
   }
 
+  function randFloat() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      return buf[0] / 4294967296;
+    }
+    return Math.random();
+  }
+
+  function shuffleArray(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(randFloat() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
   function allQuizQuestions() {
     const res = [];
     Object.values(DATA.quizzes).forEach(qz => {
@@ -589,7 +609,7 @@
       warmupBox.addEventListener("toggle", () => {
         if (warmupBox.open && !mounted) {
           mounted = true;
-          const shuffled = prevPool.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+          const shuffled = shuffleArray(prevPool).slice(0, 3);
           mountQuizRunner(document.getElementById("warmup-slot"), {
             quizId: null,
             questions: shuffled,
@@ -922,13 +942,80 @@
 
   /* ========================================================================
      УНИВЕРСАЛЬНЫЙ ДВИЖОК ТЕСТОВ + ДНЕВНИК СЛАБЫХ МЕСТ
+     (С честным Fisher-Yates рандомом вопросов, вариантов и анти-повтором)
      ======================================================================== */
   function mountQuizRunner(container, opts) {
     const { quizId, questions, mode = "practice", compact = false, isWeakDrill = false, storeScope = "5g", onScoreUpdate, onBack } = opts;
     const scoreBucket = storeScope === "circuits" ? state.circuits.quizScores : state.quizScores;
     const weakBucket = storeScope === "circuits" ? state.circuits.weakSpots : state.weakSpots;
 
-    let activeList = questions.slice();
+    const lastCorrectSlot = {};
+    let lastFirstQid = null;
+
+    function shuffleQuestionOptions(q, prevRunSlot, prevInRunSlot, streakLen, slotUsage) {
+      if (!Array.isArray(q.options) || q.options.length < 2) return { ...q };
+
+      const indexed = q.options.map((text, origIdx) => ({ text, isRight: origIdx === q.correct }));
+      let bestPerm = null;
+      let bestPenalty = Infinity;
+
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const perm = shuffleArray(indexed);
+        const newCorrect = perm.findIndex(x => x.isRight);
+        let penalty = 0;
+
+        // Avoid keeping the exact same letter as the previous run on "Пройти заново"
+        if (prevRunSlot !== undefined && newCorrect === prevRunSlot) penalty += 100;
+        // Strongly block 3-in-a-row identical letters; lightly discourage 2-in-a-row so repeats stay rare & natural
+        if (newCorrect === prevInRunSlot) {
+          penalty += streakLen >= 2 ? 80 : (randFloat() < 0.72 ? 25 : 0);
+        }
+        // Gently balance A/B/C/D spread across the quiz
+        penalty += (slotUsage[newCorrect] || 0) * 4;
+        // Tie-breaker jitter for organic randomness
+        penalty += randFloat() * 3;
+
+        if (penalty < bestPenalty) {
+          bestPenalty = penalty;
+          bestPerm = perm;
+        }
+      }
+
+      const finalCorrect = bestPerm.findIndex(x => x.isRight);
+      return {
+        ...q,
+        options: bestPerm.map(x => x.text),
+        correct: finalCorrect
+      };
+    }
+
+    function prepareRun(sourceList) {
+      let ordered = shuffleArray(sourceList);
+      if (ordered.length > 1 && lastFirstQid !== null) {
+        for (let tries = 0; tries < 5 && ordered[0].id === lastFirstQid; tries++) {
+          ordered = shuffleArray(sourceList);
+        }
+      }
+      if (ordered.length) lastFirstQid = ordered[0].id;
+
+      let prevInRunSlot = -1;
+      let streakLen = 0;
+      const slotUsage = {};
+
+      return ordered.map(q => {
+        const prepared = shuffleQuestionOptions(q, lastCorrectSlot[q.id], prevInRunSlot, streakLen, slotUsage);
+        if (Array.isArray(prepared.options) && prepared.options.length > 1) {
+          const c = prepared.correct;
+          lastCorrectSlot[q.id] = c;
+          if (c === prevInRunSlot) streakLen++;
+          else { prevInRunSlot = c; streakLen = 1; }
+          slotUsage[c] = (slotUsage[c] || 0) + 1;
+        }
+        return prepared;
+      });
+    }
+
+    let activeList = prepareRun(questions);
     let idx = 0;
     let answers = {};
     let finished = false;
@@ -1036,12 +1123,12 @@
         `;
 
         container.querySelector('[data-act="restart"]')?.addEventListener("click", () => {
-          activeList = questions.slice();
+          activeList = prepareRun(questions);
           idx = 0; answers = {}; finished = false;
           render();
         });
         container.querySelector('[data-act="retry-wrong"]')?.addEventListener("click", () => {
-          activeList = wrongOnes;
+          activeList = prepareRun(wrongOnes);
           idx = 0; answers = {}; finished = false;
           render();
         });
@@ -1249,7 +1336,12 @@
     }
 
     function nextTask() {
-      task = generateTask();
+      const prevPrompt = task?.prompt;
+      let candidate = generateTask();
+      for (let i = 0; i < 6 && prevPrompt && candidate.prompt === prevPrompt; i++) {
+        candidate = generateTask();
+      }
+      task = candidate;
       userVal = "";
       checked = null;
       render();
@@ -1420,7 +1512,7 @@
         quizObj = { id: null, title: `Адаптивный повтор слабых мест (${qs.length})`, questions: qs };
         isWeakDrill = true;
       } else if (id === "exam") {
-        const pool = allQuizQuestions().sort(() => Math.random() - 0.5);
+        const pool = shuffleArray(allQuizQuestions());
         quizObj = { id: "exam", title: "Итоговый экзамен по курсу (20 вопросов)", questions: pool.slice(0, 20) };
         mode = "exam";
       } else {
@@ -1456,7 +1548,7 @@
   }
 
   function mountMatchingGame(container, game) {
-    let remaining = game.items.slice();
+    let remaining = shuffleArray(game.items);
     let selectedIdx = 0;
     let placed = {};
     let mistakes = 0;
@@ -1530,7 +1622,7 @@
         });
       });
       container.querySelector("[data-reset]").addEventListener("click", () => {
-        remaining = game.items.slice();
+        remaining = shuffleArray(game.items);
         selectedIdx = 0;
         game.categories.forEach(c => { placed[c] = []; });
         mistakes = 0; feedback = "";
@@ -1737,7 +1829,7 @@
 
     if (sprintMode) {
       const due = getDueCards();
-      deck = (due.length ? due : DATA.glossary.slice()).sort(() => Math.random() - 0.5).slice(0, 5);
+      deck = shuffleArray(due.length ? due : DATA.glossary).slice(0, 5);
     }
 
     function getFilteredDeck() {
@@ -1851,7 +1943,7 @@
         lessonFilter = "all";
         view = "cards";
         const due = getDueCards();
-        deck = (due.length ? due : DATA.glossary.slice()).sort(() => Math.random() - 0.5).slice(0, 5);
+        deck = shuffleArray(due.length ? due : DATA.glossary).slice(0, 5);
         cardIdx = 0; flipped = false;
         render();
       });
@@ -1875,7 +1967,7 @@
         app.querySelector('[data-cact="prev"]')?.addEventListener("click", () => { cardIdx = (cardIdx - 1 + list.length) % list.length; flipped = false; render(); });
         app.querySelector('[data-cact="next"]')?.addEventListener("click", () => { cardIdx = (cardIdx + 1) % list.length; flipped = false; render(); });
         app.querySelector('[data-cact="shuffle"]')?.addEventListener("click", () => {
-          deck = deck.slice().sort(() => Math.random() - 0.5);
+          deck = shuffleArray(deck);
           cardIdx = 0; flipped = false; showToast("Колода перемешана"); render();
         });
         app.querySelector('[data-cact="know"]')?.addEventListener("click", () => {
