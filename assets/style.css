@@ -2780,12 +2780,14 @@ input[type="range"] {
   text-align: center;
   padding: 20px;
   pointer-events: none;
-  animation: fxPop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes fxPop {
-  from { opacity: 0; transform: scale(0.92); }
-  to { opacity: 1; transform: scale(1); }
+.fx-hud.is-visible {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .fx-kicker {
@@ -2929,10 +2931,10 @@ input[type="range"] {
   .subject-switch-pill { padding: 3px 7px; font-size: 10px; }
 }
 
-/* ---------- 3-ACT SWORD BATTLE HUD BAR ---------- */
+/* ---------- 3-ACT CINEMATIC ANIME HUD BAR ---------- */
 .fx-top-bar {
   position: absolute;
-  top: 18px;
+  top: 16px;
   left: 20px;
   right: 20px;
   display: flex;
@@ -2940,24 +2942,65 @@ input[type="range"] {
   align-items: center;
   gap: 12px;
   pointer-events: none;
-  z-index: 5;
+  z-index: 6;
+}
+
+.fx-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
 }
 
 .fx-act-badge {
   padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(7, 8, 12, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-left: 3px solid #f2b544;
+  background: rgba(7, 8, 12, 0.82);
   color: #f4f1ea;
   font: 700 11.5px/1.2 var(--font-mono);
   letter-spacing: 0.1em;
+  text-transform: uppercase;
+  backdrop-filter: blur(4px);
+}
+
+.fx-circuits .fx-act-badge { border-left-color: #00e5ff; }
+.fx-5g .fx-act-badge { border-left-color: #ff4438; }
+
+.fx-sound-btn {
+  padding: 6px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(7, 8, 12, 0.84);
+  color: #f4f1ea;
+  font: 700 11.5px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.fx-sound-btn:hover {
+  border-color: #ffffff;
+  color: #f2b544;
+}
+
+.fx-sound-btn.is-muted {
+  color: rgba(244, 241, 234, 0.55);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .fx-timer {
-  padding: 6px 14px;
+  padding: 6px 13px;
   border: 1px solid #f2b544;
-  background: rgba(7, 8, 12, 0.85);
+  background: rgba(7, 8, 12, 0.88);
   color: #f2b544;
   font: 800 14px/1 var(--font-mono);
-  min-width: 72px;
+  min-width: 70px;
   text-align: center;
+}
+
+@media (max-width: 640px) {
+  .fx-top-bar { top: 10px; left: 10px; right: 10px; flex-wrap: wrap; }
+  .fx-act-badge { font-size: 10px; padding: 5px 8px; }
+  .fx-sound-btn { font-size: 10px; padding: 5px 8px; }
+  .fx-timer { font-size: 12px; padding: 5px 10px; min-width: 58px; }
 }
